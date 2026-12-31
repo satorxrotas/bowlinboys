@@ -1,0 +1,40 @@
+import { roster, weeks } from './games.js?v=10';
+import { MEDALS, medals, standings } from './scoring.js?v=10';
+import { el, escapeToClose } from './ui.js?v=10';
+import { avatar, hasPhoto, openProfile } from './players.js?v=10';
+import { MEMBERS } from './config.js?v=10';
+import { guard, me, signOut } from './session.js?v=10';
+
+const list = document.getElementById('players');
+const won = medals(weeks);
+// Everyone who has bowled, most games first, then anyone still waiting for a first game
+const people = standings(weeks.flatMap((w) => w.games), roster).sort((a, b) => b.played - a.played || a.name.localeCompare(b.name));
+
+function row(p) {
+  const bowled = p.scores.filter(Boolean).length;
+  const facts = bowled ? `${bowled} ${bowled === 1 ? 'game' : 'games'}` : "Hasn't bowled yet";
+  const earned = MEDALS.filter((_, i) => won.get(p.name)?.[i]);
+  const mine = me() === p.name;
+  const item = el('li', { className: bowled ? '' : 'out' }, avatar(p.name),
+    el('div', { className: 'who' },
+      el('h2', {}, p.name, mine ? el('span', { className: 'you' }, ' (you)') : null),
+      el('p', {}, facts, ...earned.map((m) => el('span', { className: 'medal', role: 'img', ariaLabel: `, ${m.name}` }, m.emoji)))));
+  if (mine || !MEMBERS) {
+    const change = el('button', { type: 'button', className: 'change' }, hasPhoto(p.name) ? 'Change photo' : 'Add photo');
+    change.setAttribute('aria-label', `${change.textContent}, ${p.name}`);
+    change.addEventListener('click', () => openProfile(p.name));
+    item.append(change);
+  }
+  return item;
+}
+function show() {
+  document.getElementById('week').textContent = `${people.filter((p) => p.scores.some(Boolean)).length} have bowled`;
+  list.replaceChildren(el('ul', { className: 'people' }, ...people.map(row)));
+  if (!me()) return;
+  const leave = el('button', { type: 'button', className: 'plain' }, `Not ${me()}? Switch player`);
+  leave.addEventListener('click', signOut);
+  list.append(el('p', { className: 'switch' }, leave));
+}
+if (guard()) show();
+document.addEventListener('photochange', show);
+escapeToClose();

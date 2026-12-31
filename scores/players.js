@@ -1,5 +1,6 @@
-// Profile photos: shows them beside names, and lets a player change theirs with their code.
-import { API } from './config.js?v=9';
+// Profile photos: shows them beside names, and lets a player change their own.
+import { API, MEMBERS } from './config.js?v=10';
+import { api, me, session } from './session.js?v=10';
 
 const SIZE = 384;
 export const enabled = !!API;
@@ -17,6 +18,8 @@ function paint(node) {
   node.style.backgroundImage = photos[id] ? `url("${photos[id]}")` : '';
 }
 const repaint = () => document.querySelectorAll('.avatar').forEach(paint);
+
+export const hasPhoto = (name) => !!photos[idOf(name)];
 
 export function avatar(name) {
   const node = document.createElement('span');
@@ -37,16 +40,8 @@ export function playerButton(name) {
   return b;
 }
 
-async function call(action, player, code, image) {
-  let data;
-  try {
-    // Sent as plain text on purpose: Google scripts don't answer the browser's pre-check for JSON
-    const res = await fetch(API, { method: 'POST', body: JSON.stringify({ action, player, code, image }) });
-    data = await res.json();
-  } catch { throw new Error("Couldn't reach the server. Check your connection and try again."); }
-  if (data.error) throw new Error(data.error);
-  return data;
-}
+// Before sign-in is switched on, each photo change sends the code itself
+const send = (action, id, code, image) => (MEMBERS ? api(action, { image }) : api(action, { player: id, code, image }));
 
 let dialog;
 function build() {
@@ -74,7 +69,7 @@ function build() {
   document.body.append(dialog);
 }
 
-function openProfile(name) {
+export function openProfile(name) {
   dialog?.remove();
   build();
   const $ = (q) => dialog.querySelector(q);
@@ -128,7 +123,7 @@ function openProfile(name) {
     e.preventDefault();
     run($('.unlock button'), 'Checking…', async () => {
       const typed = $('#player-code').value.trim();
-      await call('check', id, typed);
+      await send('check', id, typed);
       code = typed;
       $('.unlock').hidden = true;
       $('.edit').hidden = false;
@@ -169,30 +164,39 @@ function openProfile(name) {
   $('.save').addEventListener('click', () => run($('.save'), 'Saving…', async () => {
     // Redrawn from the canvas, so location and other hidden photo data is never uploaded
     const picture = canvas.toDataURL('image/jpeg', 0.86);
-    await call('save', id, code, picture.split(',')[1]);
+    await send('save', id, code, picture.split(',')[1]);
     photos[id] = picture;
     keep();
     image = null;
     repaint();
     editing(false);
     status('Photo saved.');
+    document.dispatchEvent(new Event('photochange'));
   }));
   $('.remove').addEventListener('click', () => run($('.remove'), 'Removing…', async () => {
-    await call('remove', id, code);
+    await send('remove', id, code);
     delete photos[id];
     keep();
     repaint();
     editing(false);
     status('Photo removed.');
+    document.dispatchEvent(new Event('photochange'));
   }));
   $('.close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   dialog.showModal();
-  $('#player-code').focus();
+  if (!MEMBERS) return $('#player-code').focus();
+  // Signed in: your own profile opens ready to edit, everyone else's is just their photo
+  $('.unlock').hidden = true;
+  if (me() !== name) return;
+  $('.edit').hidden = false;
+  editing(false);
 }
 
-if (enabled) {
-  fetch(API).then((r) => r.json()).then((d) => {
+export function loadPhotos() {
+  if (!enabled || (MEMBERS && !session())) return;
+  (MEMBERS ? api('photos') : fetch(API).then((r) => r.json())).then((d) => {
     if (d.photos) { photos = d.photos; keep(); repaint(); }
   }).catch(() => {});
 }
+loadPhotos();

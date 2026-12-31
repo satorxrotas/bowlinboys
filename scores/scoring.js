@@ -78,3 +78,23 @@ export function tally(weeks, roster = []) {
   roster.forEach(get);
   return [...players.values()];
 }
+
+// How many times each player finished 1st, 2nd and 3rd. Shared scores share the place.
+export function medals(weeks) {
+  const players = new Map();
+  for (const game of weeks.flatMap((w) => w.games)) {
+    const done = Object.entries(game).map(([name, line]) => ({ name, ...scoreLine(line) })).filter((r) => r.complete);
+    for (const r of done) {
+      const place = done.filter((o) => o.total > r.total).length; // 0 = won
+      const m = players.get(r.name) ?? [0, 0, 0];
+      if (place < 3) m[place]++;
+      players.set(r.name, m);
+    }
+  }
+  return players;
+}
+export const MEDALS = [
+  { emoji: '🏆', name: 'Trophy', how: 'winning a game' },
+  { emoji: '🥈', name: 'Silver medal', how: 'finishing 2nd in a game' },
+  { emoji: '🥉', name: 'Bronze medal', how: 'finishing 3rd in a game' },
+];

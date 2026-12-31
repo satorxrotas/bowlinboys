@@ -84,7 +84,29 @@ body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 
 @media (prefers-reduced-motion: reduce) { .brand, .spirit, .fold { transition-duration: 0.01s; } }
 
-/* Scores menu, under the corner logo */
+/* Front door: the code goes where the percentage was */
+#door {
+  position: fixed; z-index: 3; left: 50%; width: min(300px, calc(100vw - 40px)); transform: translateX(-50%);
+  top: calc(var(--vh) / 2 + var(--logo-h) / 2 - var(--lift) + 26px);
+  color: #fff; font: 18px/1.2 "Marcellus", Georgia, serif; text-align: center;
+  animation: fade 0.7s 0.35s ease-out both;
+}
+#door div { display: flex; margin-top: 10px; border: 2px solid #fff; border-radius: 8px; overflow: hidden; }
+#door input {
+  flex: 1; min-width: 0; height: 48px; padding: 0 12px; border: 0; border-radius: 0; background: #000; color: #fff;
+  font: 21px/1 "Marcellus", Georgia, serif; letter-spacing: 0.12em; text-align: center; text-transform: uppercase; outline: none;
+}
+#door div:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
+#door button { padding: 0 18px; border: 0; background: #fff; color: #000; font: 18px/1 "Marcellus", Georgia, serif; cursor: pointer; }
+#door button:disabled { opacity: 0.6; }
+#door p { min-height: 1.2em; margin: 10px 0 0; font-size: 17px; }
+.door #meter { opacity: 0; visibility: hidden; animation: none; }
+.door { --lift: 60px; }
+@media (max-width: 600px) { .door { --lift: 110px; } } /* clear of the phone keyboard */
+@media (max-height: 520px) { .door { --lift: 62px; } }
+[hidden] { display: none !important; }
+
+/* Menu, under the corner logo */
 #menu {
   position: fixed; z-index: 2;
   top: calc(var(--margin) + env(safe-area-inset-top, 0px) + var(--logo-h) * var(--icon-scale) + 10px);

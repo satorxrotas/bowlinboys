@@ -1,7 +1,8 @@
 // Home page menu: Scores > Season > Week, and Leaderboard.
 // Built from scores/games.js, so new weeks appear by themselves.
-import { weeks } from './scores/games.js?v=9';
-import { slug } from './scores/scoring.js?v=9';
+import { weeks } from './scores/games.js?v=10';
+import { MEMBERS } from './scores/config.js?v=10';
+import { slug } from './scores/scoring.js?v=10';
 
 const menu = document.getElementById('menu');
 let made = 0;
@@ -49,6 +50,7 @@ const seasons = [...new Set(weeks.map((w) => w.season))];
 menu.append(
   ...branch('Scores', seasons.map((s) => branch(`Season ${s}`, weeks.filter((w) => w.season === s).map(weekLink)))),
   boxLink('Leaderboard', 'Leaderboard', 'leaderboard'),
+  boxLink('Players', 'Players', 'players'),
 );
 
 document.addEventListener('pointerdown', (e) => {
@@ -65,6 +67,12 @@ const box = document.createElement('dialog');
 box.className = 'lightbox';
 box.innerHTML = '<button type="button" class="close" aria-label="Close">&times;</button>';
 document.body.append(box);
+
+if (MEMBERS) { // the button at the bottom opens the message board
+  const button = boxLink('Message Board', 'Message board', 'board');
+  button.className = 'enter';
+  document.querySelector('.enter').replaceWith(button);
+}
 
 function openBox(title, src) {
   box.querySelector('iframe')?.remove();

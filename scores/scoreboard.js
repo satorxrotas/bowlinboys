@@ -1,7 +1,8 @@
-import { roster, weeks } from './games.js?v=9';
-import { scoreLine, slug, standings } from './scoring.js?v=9';
-import { circle, el, escapeToClose } from './ui.js?v=9';
-import { avatar, enabled, playerButton } from './players.js?v=9';
+import { roster, weeks } from './games.js?v=10';
+import { scoreLine, slug, standings } from './scoring.js?v=10';
+import { circle, el, escapeToClose } from './ui.js?v=10';
+import { guard } from './session.js?v=10';
+import { avatar, enabled, playerButton } from './players.js?v=10';
 
 const spoken = { X: 'strike', '/': 'spare', '-': 'miss' };
 
@@ -96,5 +97,5 @@ if (weeks.length > 1) {
   for (const w of weeks) tabs.append(el('a', { href: `#${slug(w)}` }, `Week ${w.week}`));
 }
 window.addEventListener('hashchange', () => show(pick()));
-show(pick());
+if (guard()) show(pick());
 escapeToClose();

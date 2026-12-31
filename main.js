@@ -1,5 +1,8 @@
 // Loading sequence: fetches the model and the 3D scene side by side,
 // drives the percentage, then hands over to the scene.
+import { MEMBERS } from './scores/config.js?v=10';
+import { api, session, signIn } from './scores/session.js?v=10';
+
 const MODEL_URL = 'assets/spirit.glb';
 // Shortest time the counter takes to run 0-100. Quicker when coming back from the scoreboard.
 let seen = false;
@@ -61,16 +64,58 @@ function runCounter() {
   });
 }
 
+// The front door: asks for a player code once, then remembers this device
+async function door() {
+  if (!MEMBERS) return;
+  if (session()) {
+    api('me').catch(() => {}); // signs out here if the player's code has since changed
+    return;
+  }
+  const form = document.getElementById('door');
+  const input = form.querySelector('input');
+  const button = form.querySelector('button');
+  const status = form.querySelector('p');
+  form.hidden = false;
+  root.classList.add('door');
+  if (matchMedia('(hover: hover)').matches) input.focus();
+  await new Promise((resolve) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      button.disabled = true;
+      status.textContent = 'Checking…';
+      try {
+        const player = await signIn(input.value);
+        input.blur();
+        status.textContent = `Welcome, ${player}`;
+        resolve();
+      } catch (err) {
+        status.textContent = err.message;
+        input.select();
+      } finally { button.disabled = false; }
+    });
+  });
+  // Someone sent straight to a page inside goes there now
+  const to = new URLSearchParams(location.search).get('to');
+  if (/^(scores|leaderboard|players|board)\/(#[\w-]*)?$/.test(to ?? '')) {
+    location.replace(to);
+    await new Promise(() => {});
+  }
+  await wait(600);
+  root.classList.remove('door');
+  form.hidden = true;
+}
+
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 try {
   const counted = runCounter();
-  const code = import('./scene.js?v=7').then((m) => { progress.code = 1; return m; });
+  const code = import('./scene.js?v=10').then((m) => { progress.code = 1; return m; });
   const [buffer, { createScene }] = await Promise.all([fetchModel(), code]);
   const scene = await createScene(canvas, buffer);
   progress.ready = 1;
   await counted;
   await wait(350);
+  await door();
   root.classList.add('loaded'); // CSS moves the logo to the corner
   await wait(450);
   scene.start();
@@ -78,5 +123,7 @@ try {
   // No WebGL or a failed download: leave the logo centred on black, without the counter.
   failed = true;
   console.error(err);
+  meter.hidden = true;
+  await door();
   root.classList.add('failed');
 }

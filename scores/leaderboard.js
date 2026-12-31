@@ -1,7 +1,8 @@
-import { roster, weeks } from './games.js?v=9';
-import { slug, tally } from './scoring.js?v=9';
-import { circle, el, escapeToClose } from './ui.js?v=9';
-import { avatar, enabled, playerButton } from './players.js?v=9';
+import { roster, weeks } from './games.js?v=10';
+import { slug, tally } from './scoring.js?v=10';
+import { circle, el, escapeToClose } from './ui.js?v=10';
+import { guard } from './session.js?v=10';
+import { avatar, enabled, playerButton } from './players.js?v=10';
 
 const STATS = [
   { key: 'wins', most: 'Most games won', short: 'Games won' },
@@ -80,5 +81,5 @@ for (const v of views) {
   tabs.append(a);
 }
 window.addEventListener('hashchange', show);
-show();
+if (guard()) show();
 escapeToClose();
