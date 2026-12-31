@@ -1,6 +1,6 @@
-import { roster, weeks } from './games.js?v=5';
-import { scoreLine, standings } from './scoring.js?v=5';
-import { avatar, enabled, playerButton } from './players.js?v=5';
+import { roster, weeks } from './games.js?v=6';
+import { scoreLine, slug, standings } from './scoring.js?v=6';
+import { avatar, enabled, playerButton } from './players.js?v=6';
 
 const el = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -94,7 +94,6 @@ function standingsTable(games) {
 
 const board = document.getElementById('board');
 const tabs = document.getElementById('weeks');
-const slug = (w) => `s${w.season}-week-${w.week.toLowerCase()}`;
 
 function show(week) {
   document.getElementById('week').textContent = `Week ${week.week}, Season ${week.season}`;
@@ -110,3 +109,10 @@ if (weeks.length > 1) {
 }
 window.addEventListener('hashchange', () => show(pick()));
 show(pick());
+
+// Inside the home page's lightbox, Escape closes the lightbox
+if (document.documentElement.classList.contains('embed') && window.parent !== window) {
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) window.parent.postMessage('close-scores', location.origin);
+  });
+}

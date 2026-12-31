@@ -25,6 +25,10 @@ header div { text-align: center; }
 h1 { margin: 0; font-size: clamp(24px, 6.4vw, 52px); font-weight: 400; line-height: 1.05; letter-spacing: 0.05em; text-transform: uppercase; }
 #week { margin: 6px 0 0; font-size: 18px; }
 
+/* Shown in the home page's lightbox: the corner marks are already behind it */
+.embed header { justify-content: center; }
+.embed header > a, .embed header > img { display: none; }
+
 main { max-width: 1080px; margin: 0 auto; padding: 0 var(--margin); }
 #weeks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; padding: 24px var(--margin) 0; }
 #weeks[hidden] { display: none; }

@@ -36,6 +36,9 @@ export function scoreLine(line) {
   return { frames, running, total: known[known.length - 1] ?? 0, complete, strikes, spares };
 }
 
+// Address of a week, e.g. s1-week-iii
+export const slug = (w) => `s${w.season}-week-${w.week.toLowerCase()}`;
+
 export function standings(games, roster = []) {
   const players = new Map();
   const fresh = (name) => ({ name, scores: [], strikes: 0, spares: 0, series: 0, played: 0, high: 0 });
