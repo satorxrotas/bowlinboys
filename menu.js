@@ -1,10 +1,10 @@
 // Home page menu: Scores > Season > Week, and Leaderboard.
 // Built from scores/games.js, so new weeks appear by themselves.
-import { weeks } from './scores/games.js?v=15';
-import { MEMBERS } from './scores/config.js?v=15';
-import { api, session } from './scores/session.js?v=15';
-import { unread } from './scores/unread.js?v=15';
-import { slug } from './scores/scoring.js?v=15';
+import { weeks } from './scores/games.js?v=16';
+import { MEMBERS } from './scores/config.js?v=16';
+import { api, session } from './scores/session.js?v=16';
+import { unread } from './scores/unread.js?v=16';
+import { slug } from './scores/scoring.js?v=16';
 
 const menu = document.getElementById('menu');
 let made = 0;

@@ -1,18 +1,19 @@
-import { roster, weeks } from './games.js?v=15';
-import { slug, tally } from './scoring.js?v=15';
-import { circle, el, escapeToClose } from './ui.js?v=15';
-import { guard } from './session.js?v=15';
-import { avatar, enabled, playerButton } from './players.js?v=15';
+import { roster, weeks } from './games.js?v=16';
+import { slug, tally } from './scoring.js?v=16';
+import { circle, el, escapeToClose } from './ui.js?v=16';
+import { guard } from './session.js?v=16';
+import { avatar, enabled, playerButton } from './players.js?v=16';
 
 const STATS = [
   { key: 'wins', most: 'Most games won', short: 'Games won' },
   { key: 'strikes', most: 'Most strikes', short: 'Strikes' },
   { key: 'spares', most: 'Most spares', short: 'Spares' },
+  { key: 'pins', most: 'Most pins', short: 'Pins' },
 ];
 const top = (list, key) => Math.max(0, ...list.map((p) => p[key]));
 const joined = new Intl.ListFormat('en', { type: 'conjunction' });
 
-// The three season titles. Ties share the title.
+// The season titles. Ties share the title.
 function leaders(list) {
   return el('section', { className: 'leaders', ariaLabel: 'Season leaders' }, ...STATS.map(({ key, most }) => {
     const best = top(list, key);
@@ -20,7 +21,7 @@ function leaders(list) {
     const faces = el('div', { className: 'faces' }, ...(enabled ? holders.map(avatar) : []));
     return el('div', { className: 'leader' },
       el('h2', {}, most),
-      el('div', { className: 'count' }, String(best)),
+      el('div', { className: 'count' }, best.toLocaleString('en')),
       faces,
       el('p', {}, holders.length ? joined.format(holders) : 'Nobody yet'));
   }));
@@ -40,7 +41,7 @@ function table(list, caption) {
   const rows = sorted.map((p) => el('tr', { className: STATS.some((s) => p[s.key]) ? '' : 'out' },
     el('th', { scope: 'row' }, enabled ? playerButton(p.name) : p.name),
     ...STATS.map(({ key }) => {
-      const n = el('span', {}, String(p[key]));
+      const n = el('span', {}, p[key].toLocaleString('en'));
       if (p[key] && p[key] === top(list, key)) n.append(circle(), el('span', { className: 'sr' }, ' leader'));
       return el('td', {}, n);
     })));

@@ -33,7 +33,8 @@ export function scoreLine(line) {
   const tenth = frames[9] ?? '';
   const complete = frames.length === 10 && tenth.length === (/[X/]/.test(tenth) ? 3 : 2);
   const known = running.filter((r) => r !== null);
-  return { frames, running, total: known[known.length - 1] ?? 0, complete, strikes, spares };
+  return { frames, running, total: known[known.length - 1] ?? 0, complete, strikes, spares,
+    pins: balls.reduce((a, b) => a + b, 0) }; // pins actually knocked down, without bonuses
 }
 
 // Address of a week, e.g. s1-week-iii
@@ -41,7 +42,7 @@ export const slug = (w) => `s${w.season}-week-${w.week.toLowerCase()}`;
 
 export function standings(games, roster = []) {
   const players = new Map();
-  const fresh = (name) => ({ name, scores: [], strikes: 0, spares: 0, series: 0, played: 0, high: 0 });
+  const fresh = (name) => ({ name, scores: [], strikes: 0, spares: 0, pins: 0, series: 0, played: 0, high: 0 });
   games.forEach((game, g) => {
     for (const [name, line] of Object.entries(game)) {
       const s = scoreLine(line);
@@ -49,6 +50,7 @@ export function standings(games, roster = []) {
       p.scores[g] = s;
       p.strikes += s.strikes;
       p.spares += s.spares;
+      p.pins += s.pins;
       if (s.complete) { p.series += s.total; p.played++; p.high = Math.max(p.high, s.total); }
       players.set(name, p);
     }
@@ -57,12 +59,12 @@ export function standings(games, roster = []) {
   return [...players.values()].sort((a, b) => b.series - a.series);
 }
 
-// Games won, strikes and spares per player over any set of weeks.
+// Games won, strikes, spares and pins per player over any set of weeks.
 // The top finished score wins a game; if it is shared, everyone who bowled it gets the win.
 export function tally(weeks, roster = []) {
   const players = new Map();
   const get = (name) => {
-    if (!players.has(name)) players.set(name, { name, wins: 0, strikes: 0, spares: 0 });
+    if (!players.has(name)) players.set(name, { name, wins: 0, strikes: 0, spares: 0, pins: 0 });
     return players.get(name);
   };
   for (const game of weeks.flatMap((w) => w.games)) {
@@ -72,6 +74,7 @@ export function tally(weeks, roster = []) {
       const p = get(r.name);
       p.strikes += r.strikes;
       p.spares += r.spares;
+      p.pins += r.pins;
       if (r.complete && r.total === best) p.wins++;
     }
   }

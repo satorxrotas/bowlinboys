@@ -1,9 +1,9 @@
-import { roster, weeks } from './games.js?v=15';
-import { MEDALS, medals, standings } from './scoring.js?v=15';
-import { el, escapeToClose } from './ui.js?v=15';
-import { avatar, hasPhoto, openProfile } from './players.js?v=15';
-import { MEMBERS } from './config.js?v=15';
-import { guard, me, signOut } from './session.js?v=15';
+import { roster, weeks } from './games.js?v=16';
+import { MEDALS, medals, standings } from './scoring.js?v=16';
+import { el, escapeToClose } from './ui.js?v=16';
+import { avatar, hasPhoto, openProfile } from './players.js?v=16';
+import { MEMBERS } from './config.js?v=16';
+import { guard, me, signOut } from './session.js?v=16';
 
 const list = document.getElementById('players');
 const won = medals(weeks);
@@ -12,13 +12,13 @@ const people = standings(weeks.flatMap((w) => w.games), roster).sort((a, b) => b
 
 function row(p) {
   const bowled = p.scores.filter(Boolean).length;
-  const facts = bowled ? `${bowled} ${bowled === 1 ? 'game' : 'games'}` : "Hasn't bowled yet";
+  const facts = bowled ? `${bowled} ${bowled === 1 ? 'game' : 'games'}, ${p.pins.toLocaleString('en')} pins` : "Hasn't bowled yet";
   const earned = MEDALS.filter((_, i) => won.get(p.name)?.[i]);
   const mine = me() === p.name;
   const item = el('li', { className: bowled ? '' : 'out' }, avatar(p.name),
     el('div', { className: 'who' },
       el('h2', {}, p.name, mine ? el('span', { className: 'you' }, ' (you)') : null),
-      el('p', {}, facts, ...earned.map((m) => el('span', { className: 'medal', role: 'img', ariaLabel: `, ${m.name}` }, m.emoji)))));
+      el('p', {}, el('span', {}, facts), ...earned.map((m) => el('span', { className: 'medal', role: 'img', ariaLabel: `, ${m.name}` }, m.emoji)))));
   if (mine || !MEMBERS) {
     const change = el('button', { type: 'button', className: 'change' }, hasPhoto(p.name) ? 'Change photo' : 'Add photo');
     change.setAttribute('aria-label', `${change.textContent}, ${p.name}`);

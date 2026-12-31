@@ -80,18 +80,18 @@ h3 { margin: 0; font-weight: 400; }
 .key { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid #fff; vertical-align: middle; line-height: 1; }
 
 /* Leaderboard */
-.leaders { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 44px; border: 6px double #fff; border-radius: 16px; }
+.leaders { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 44px; border: 6px double #fff; border-radius: 16px; }
 .leader { display: grid; justify-items: center; align-content: start; gap: 14px; padding: 26px 16px 28px; text-align: center; }
 .leader + .leader { border-left: 2px solid #fff; }
 .leader h2 { margin: 0; font-size: 21px; }
 .leader p { margin: 0; font-size: 21px; line-height: 1.25; text-wrap: balance; }
-.count { font-size: 92px; line-height: 0.95; }
+.count { font-size: 80px; line-height: 0.95; }
 .faces { display: flex; justify-content: center; }
 .faces:empty { display: none; }
 .faces .avatar { width: 60px; height: 60px; font-size: 29px; }
 .faces .avatar + .avatar { margin-left: -12px; }
 .tally td { font-size: 25px; }
-.tally :is(th, td):not(:first-child) { width: 22%; }
+.tally :is(th, td):not(:first-child) { width: 18%; }
 .sort { padding: 6px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: inherit; font: inherit; cursor: pointer; }
 [aria-sort] .sort { border-color: #fff; }
 .sort:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
@@ -103,8 +103,8 @@ h3 { margin: 0; font-weight: 400; }
 .people .avatar { width: 72px; height: 72px; font-size: 34px; }
 .people h2 { margin: 0; font-size: 27px; }
 .people .you { font-size: 18px; }
-.people p { white-space: nowrap; display: flex; align-items: center; gap: 7px; margin: 5px 0 0; font-size: 17px; color: #c4c4c4; }
-.people .medal:first-of-type { margin-left: 5px; }
+.people p { white-space: nowrap; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 5px 0 0; font-size: 17px; color: #c4c4c4; }
+.people span + .medal { margin-left: 0; }
 .people .out h2 { color: #a8a8a8; }
 .who { flex: 1; min-width: 0; }
 .change { flex: none; min-height: 44px; padding: 0 16px; border: 2px solid #fff; border-radius: 8px; background: #000; color: #fff; font: 17px/1.1 "Marcellus", Georgia, serif; cursor: pointer; }
@@ -230,7 +230,7 @@ h3 { margin: 0; font-weight: 400; }
   .leader p { grid-column: 1; font-size: 20px; }
   .leader .faces { grid-column: 1; }
   .leader .faces .avatar { width: 44px; height: 44px; font-size: 21px; }
-  .leader .count { grid-column: 2; grid-row: 1 / span 3; min-width: 60px; font-size: 64px; text-align: center; }
+  .leader .count { grid-column: 2; grid-row: 1 / span 3; min-width: 60px; font-size: 58px; text-align: right; }
   .standings.tally tr > :first-child { padding-left: 12px; }
   .standings.tally td { font-size: 20px; }
   /* Four or more games in a night */
