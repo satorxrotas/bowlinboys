@@ -75,6 +75,49 @@ h3 { margin: 0; font-weight: 400; }
 .running { height: 36px; display: grid; place-items: center; font-size: 21px; line-height: 1; }
 .key { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid #fff; vertical-align: middle; line-height: 1; }
 
+/* Profile photos */
+[hidden] { display: none !important; }
+.avatar {
+  flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px;
+  border: 1.5px solid #fff; border-radius: 50%; background: #000 center / cover;
+  font-size: 20px; line-height: 1; color: #fff;
+}
+.player { display: inline-flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.player:focus-visible { outline: 2px solid #fff; outline-offset: 5px; border-radius: 22px; }
+@media (hover: hover) { .player:hover { text-decoration: underline; text-underline-offset: 5px; } }
+.name:has(.avatar) { display: flex; align-items: center; gap: 10px; padding: 0 10px; }
+.name .avatar { width: 30px; height: 30px; font-size: 15px; }
+.sheet:has(.avatar) .row { grid-template-columns: 136px 1fr 116px; }
+
+.profile {
+  width: min(380px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+  padding: 26px 28px 24px; color: #fff; background: #000; border: 6px double #fff; border-radius: 16px; text-align: center;
+}
+.profile::backdrop { background: rgb(0 0 0 / 0.8); }
+.profile h2 { margin: 0 0 18px; }
+.close { position: absolute; top: 6px; right: 8px; width: 44px; height: 44px; border: 0; background: none; color: #fff; font: 30px/1 "Marcellus", Georgia, serif; cursor: pointer; }
+.big, .profile canvas { width: 220px; height: 220px; border: 2px solid #fff; border-radius: 50%; }
+.big { font-size: 96px; }
+.profile canvas { display: inline-block; vertical-align: top; touch-action: none; cursor: grab; }
+.unlock, .edit { display: grid; gap: 12px; margin-top: 22px; }
+.unlock label { font-size: 17px; }
+.unlock input {
+  width: 100%; height: 52px; padding: 0 12px; border: 2px solid #fff; border-radius: 8px; background: #000; color: #fff;
+  font: 24px/1 "Marcellus", Georgia, serif; letter-spacing: 0.14em; text-align: center; text-transform: uppercase;
+}
+.unlock button, .edit button {
+  height: 50px; border: 2px solid #fff; border-radius: 8px; background: #000; color: #fff;
+  font: 18px/1 "Marcellus", Georgia, serif; cursor: pointer;
+}
+.unlock button, .edit .save { background: #fff; color: #000; }
+.edit .save { order: -1; }
+.edit .zoom { order: -2; }
+.profile button:disabled { opacity: 0.5; cursor: default; }
+.profile :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.zoom { display: flex; align-items: center; gap: 14px; font-size: 17px; }
+.zoom input { flex: 1; height: 32px; accent-color: #fff; }
+.status { min-height: 1.3em; margin: 14px 0 0; font-size: 17px; }
+
 @media (max-width: 760px) {
   :root { --margin: 20px; --icon-h: 63.8px; }
   main { padding: 0 12px; }
@@ -101,4 +144,13 @@ h3 { margin: 0; font-weight: 400; }
   .balls { height: 23px; }
   .balls span { font-size: 14px; }
   .running { height: 29px; font-size: 15px; }
+  .avatar { width: 28px; height: 28px; font-size: 14px; }
+  .big { width: 220px; height: 220px; font-size: 96px; }
+  .player { gap: 7px; min-height: 32px; }
+  .name:has(.avatar) { padding: 8px 12px; }
+  .sheet:has(.avatar) .row { grid-template-columns: 1fr auto; }
+  .standings:has(.avatar) table { font-size: 15.5px; }
+  .standings:has(.avatar) :is(tbody th, .series) { font-size: 17px; }
+  .standings:has(.avatar) tr > :first-child { padding-left: 7px; }
 }
+@media (max-width: 360px) { .standings .avatar { display: none; } }

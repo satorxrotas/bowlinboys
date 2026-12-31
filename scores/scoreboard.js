@@ -1,5 +1,6 @@
 import { weeks } from './games.js';
 import { scoreLine, standings } from './scoring.js';
+import { avatar, enabled, playerButton } from './players.js';
 
 const el = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -51,7 +52,7 @@ function gameSheet(game, number) {
     if (r.complete) total.append(el('span', {}, String(r.total)));
     else total.append(el('small', {}, `${r.frames.length} frames`));
     if (won) { total.querySelector('span').append(circle()); total.append(el('span', { className: 'sr' }, 'winner')); }
-    sheet.append(el('div', { className: 'row' }, el('h3', { className: 'name' }, r.name), frames, total));
+    sheet.append(el('div', { className: 'row' }, el('h3', { className: 'name' }, enabled ? avatar(r.name) : null, r.name), frames, total));
   }
   section.append(sheet);
   return section;
@@ -70,7 +71,7 @@ function standingsTable(games) {
   }));
   const best = games.map((_, g) => Math.max(...list.map((p) => (p.scores[g]?.complete ? p.scores[g].total : 0))));
   const body = list.map((p) => el('tr', { className: p.played ? '' : 'out' },
-    el('th', { scope: 'row' }, p.name),
+    el('th', { scope: 'row' }, enabled ? playerButton(p.name) : p.name),
     ...games.map((_, g) => {
       const s = p.scores[g];
       const td = el('td', { className: 'g' });

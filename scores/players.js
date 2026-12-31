@@ -1,0 +1,190 @@
+// Profile photos: shows them beside names, and lets a player change theirs with their code.
+import { API } from './config.js';
+
+const SIZE = 512;
+export const enabled = !!API;
+let photos = {}; // id -> last updated
+
+const idOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const photoUrl = (id) => `${API}/photo/${id}?v=${photos[id]}`;
+
+function paint(node) {
+  const { name } = node.dataset;
+  const id = idOf(name);
+  node.textContent = photos[id] ? '' : name[0];
+  node.style.backgroundImage = photos[id] ? `url("${photoUrl(id)}")` : '';
+}
+const repaint = () => document.querySelectorAll('.avatar').forEach(paint);
+
+export function avatar(name) {
+  const node = document.createElement('span');
+  node.className = 'avatar';
+  node.dataset.name = name;
+  node.setAttribute('aria-hidden', 'true');
+  paint(node);
+  return node;
+}
+
+// A player's name that opens their profile
+export function playerButton(name) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'player';
+  b.append(avatar(name), name);
+  b.addEventListener('click', () => openProfile(name));
+  return b;
+}
+
+async function call(path, method, code, body) {
+  let res;
+  try {
+    res = await fetch(API + path, { method, body, headers: { 'x-player-code': code, ...(body && { 'content-type': 'image/jpeg' }) } });
+  } catch { throw new Error("Couldn't reach the server. Check your connection and try again."); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? 'Something went wrong. Try again.');
+  return data;
+}
+
+let dialog;
+function build() {
+  dialog = document.createElement('dialog');
+  dialog.className = 'profile';
+  dialog.setAttribute('aria-labelledby', 'profile-name');
+  dialog.innerHTML = `
+    <button type="button" class="close" aria-label="Close">&times;</button>
+    <h2 id="profile-name"></h2>
+    <div class="view"><span class="avatar big" aria-hidden="true"></span>
+      <canvas width="${SIZE}" height="${SIZE}" tabindex="0" aria-label="Photo preview. Drag or use the arrow keys to position it." hidden></canvas></div>
+    <form class="unlock">
+      <label for="player-code">Player code</label>
+      <input id="player-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" required>
+      <button>Unlock</button>
+    </form>
+    <div class="edit" hidden>
+      <label class="zoom" hidden>Zoom <input type="range" min="1" max="4" step="0.01" value="1"></label>
+      <input type="file" accept="image/*" class="sr" id="player-file" tabindex="-1">
+      <button type="button" class="choose">Choose photo</button>
+      <button type="button" class="save" hidden>Save photo</button>
+      <button type="button" class="remove" hidden>Remove photo</button>
+    </div>
+    <p class="status" role="status"></p>`;
+  document.body.append(dialog);
+}
+
+function openProfile(name) {
+  dialog?.remove();
+  build();
+  const $ = (q) => dialog.querySelector(q);
+  const id = idOf(name);
+  const canvas = $('canvas');
+  const ctx = canvas.getContext('2d');
+  const zoom = $('.zoom input');
+  const status = (text = '') => { $('.status').textContent = text; };
+  let code = '';
+  let image = null;
+  let at = { x: 0.5, y: 0.5 }; // centre of the crop, as a share of the photo
+
+  $('#profile-name').textContent = name;
+  const face = $('.avatar');
+  face.dataset.name = name;
+  paint(face);
+
+  const span = () => Math.min(image.naturalWidth, image.naturalHeight) / zoom.value; // crop width in photo pixels
+  function draw() {
+    const s = span();
+    const w = image.naturalWidth;
+    const h = image.naturalHeight;
+    at.x = Math.min(Math.max(at.x, s / 2 / w), 1 - s / 2 / w);
+    at.y = Math.min(Math.max(at.y, s / 2 / h), 1 - s / 2 / h);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, at.x * w - s / 2, at.y * h - s / 2, s, s, 0, 0, SIZE, SIZE);
+  }
+  const move = (dx, dy) => { // in shares of the preview
+    if (!image) return;
+    at.x -= (dx * span()) / image.naturalWidth;
+    at.y -= (dy * span()) / image.naturalHeight;
+    draw();
+  };
+  function editing(on) {
+    canvas.hidden = !on;
+    face.hidden = on;
+    $('.zoom').hidden = !on;
+    $('.save').hidden = !on;
+    $('.remove').hidden = on || !photos[id];
+    $('.choose').textContent = on || photos[id] ? 'Choose another photo' : 'Choose photo';
+  }
+  async function run(button, busy, job) {
+    status(busy);
+    button.disabled = true;
+    try { await job(); } catch (err) { status(err.message); } finally { button.disabled = false; }
+  }
+
+  $('.unlock').addEventListener('submit', (e) => {
+    e.preventDefault();
+    run($('.unlock button'), 'Checking…', async () => {
+      const typed = $('#player-code').value.trim();
+      await call(`/check/${id}`, 'POST', typed);
+      code = typed;
+      $('.unlock').hidden = true;
+      $('.edit').hidden = false;
+      editing(false);
+      status();
+      $('.choose').focus();
+    });
+  });
+  $('.choose').addEventListener('click', () => $('#player-file').click());
+  $('#player-file').addEventListener('change', async (e) => {
+    const [file] = e.target.files;
+    e.target.value = '';
+    if (!file) return;
+    const next = new Image();
+    const url = URL.createObjectURL(file);
+    next.src = url;
+    try { await next.decode(); } catch { status("That file can't be opened as a photo. Try a JPEG or PNG."); return; } finally { URL.revokeObjectURL(url); }
+    image = next;
+    at = { x: 0.5, y: 0.5 };
+    zoom.value = 1;
+    editing(true);
+    draw();
+    status('Drag to position it.');
+  });
+  zoom.addEventListener('input', draw);
+  let last = null;
+  canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); last = e; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!last || e.pointerId !== last.pointerId) return;
+    move((e.clientX - last.clientX) / canvas.clientWidth, (e.clientY - last.clientY) / canvas.clientHeight);
+    last = e;
+  });
+  for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => { last = null; });
+  canvas.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: [-0.04, 0], ArrowRight: [0.04, 0], ArrowUp: [0, -0.04], ArrowDown: [0, 0.04] }[e.key];
+    if (d) { e.preventDefault(); move(...d); }
+  });
+  $('.save').addEventListener('click', () => run($('.save'), 'Saving…', async () => {
+    // Redrawn from the canvas, so location and other hidden photo data is never uploaded
+    const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.86));
+    photos[id] = (await call(`/photo/${id}`, 'PUT', code, blob)).updated;
+    image = null;
+    repaint();
+    editing(false);
+    status('Photo saved.');
+  }));
+  $('.remove').addEventListener('click', () => run($('.remove'), 'Removing…', async () => {
+    await call(`/photo/${id}`, 'DELETE', code);
+    delete photos[id];
+    repaint();
+    editing(false);
+    status('Photo removed.');
+  }));
+  $('.close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.showModal();
+  $('#player-code').focus();
+}
+
+if (enabled) {
+  fetch(`${API}/players`).then((r) => (r.ok ? r.json() : {})).then((p) => { photos = p; repaint(); }).catch(() => {});
+}
