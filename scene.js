@@ -141,7 +141,10 @@ export async function createScene(canvas, modelBuffer) {
     camera.position.z = Math.max(forHeight, forWidth) + radius * 0.6;
     half.y = tan * camera.position.z;
     half.x = half.y * camera.aspect;
-    tilter.position.y = (reserve / h) * half.y;
+    // Upright phones: stand it just above the button, which keeps the wings clear of the menu
+    const tall = (height / (2 * half.y)) * h; // figure height in pixels
+    const middle = h - reserve - 34 - tall / 2;
+    tilter.position.y = reserve ? ((h / 2 - middle) / h) * 2 * half.y : 0;
     camera.updateProjectionMatrix();
   }
 

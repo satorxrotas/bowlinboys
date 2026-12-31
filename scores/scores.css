@@ -79,6 +79,23 @@ h3 { margin: 0; font-weight: 400; }
 .running { height: 36px; display: grid; place-items: center; font-size: 21px; line-height: 1; }
 .key { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid #fff; vertical-align: middle; line-height: 1; }
 
+/* Leaderboard */
+.leaders { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 44px; border: 6px double #fff; border-radius: 16px; }
+.leader { display: grid; justify-items: center; align-content: start; gap: 14px; padding: 26px 16px 28px; text-align: center; }
+.leader + .leader { border-left: 2px solid #fff; }
+.leader h2 { margin: 0; font-size: 21px; }
+.leader p { margin: 0; font-size: 21px; line-height: 1.25; text-wrap: balance; }
+.count { font-size: 92px; line-height: 0.95; }
+.faces { display: flex; justify-content: center; }
+.faces:empty { display: none; }
+.faces .avatar { width: 60px; height: 60px; font-size: 29px; }
+.faces .avatar + .avatar { margin-left: -12px; }
+.tally td { font-size: 25px; }
+.tally :is(th, td):not(:first-child) { width: 22%; }
+.sort { padding: 6px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: inherit; font: inherit; cursor: pointer; }
+[aria-sort] .sort { border-color: #fff; }
+.sort:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
 /* Profile photos */
 [hidden] { display: none !important; }
 .avatar {
@@ -156,5 +173,15 @@ h3 { margin: 0; font-weight: 400; }
   .standings:has(.avatar) table { font-size: 15.5px; }
   .standings:has(.avatar) :is(tbody th, .series) { font-size: 17px; }
   .standings:has(.avatar) tr > :first-child { padding-left: 7px; }
+  .leaders { grid-template-columns: 1fr; margin-top: 28px; border-radius: 12px; }
+  .leader { grid-template-columns: 1fr auto; justify-items: start; align-items: center; gap: 8px 14px; padding: 16px 18px; text-align: left; }
+  .leader + .leader { border-left: 0; border-top: 2px solid #fff; }
+  .leader h2 { padding: 0; font-size: 18px; }
+  .leader p { grid-column: 1; font-size: 20px; }
+  .leader .faces { grid-column: 1; }
+  .leader .faces .avatar { width: 44px; height: 44px; font-size: 21px; }
+  .leader .count { grid-column: 2; grid-row: 1 / span 3; min-width: 60px; font-size: 64px; text-align: center; }
+  .standings.tally tr > :first-child { padding-left: 12px; }
+  .standings.tally td { font-size: 20px; }
 }
 @media (max-width: 360px) { .standings .avatar { display: none; } }

@@ -1,6 +1,7 @@
-// Scores menu: Scores > Season > Week. Built from scores/games.js, so new weeks appear by themselves.
-import { weeks } from './scores/games.js?v=6';
-import { slug } from './scores/scoring.js?v=6';
+// Home page menu: Scores > Season > Week, and Leaderboard.
+// Built from scores/games.js, so new weeks appear by themselves.
+import { weeks } from './scores/games.js?v=7';
+import { slug } from './scores/scoring.js?v=7';
 
 const menu = document.getElementById('menu');
 let made = 0;
@@ -30,20 +31,25 @@ function branch(label, items) {
 }
 const collapse = () => menu.querySelectorAll('button').forEach((b) => b.setAttribute('aria-expanded', 'false'));
 
-function weekLink(week) {
+// A link that opens in the lightbox, or as a normal page in a new tab
+function boxLink(label, title, page, hash = '') {
   const a = document.createElement('a');
-  a.href = `scores/#${slug(week)}`;
-  a.textContent = `Week ${week.week}`;
+  a.href = `${page}/${hash}`;
+  a.textContent = label;
   a.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // new tab or window as usual
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    openScores(week);
+    openBox(title, `${page}/?embed=1${hash}`);
   });
-  return [a];
+  return a;
 }
+const weekLink = (w) => [boxLink(`Week ${w.week}`, `Scores, Week ${w.week}, Season ${w.season}`, 'scores', `#${slug(w)}`)];
 
 const seasons = [...new Set(weeks.map((w) => w.season))];
-menu.append(...branch('Scores', seasons.map((s) => branch(`Season ${s}`, weeks.filter((w) => w.season === s).map(weekLink)))));
+menu.append(
+  ...branch('Scores', seasons.map((s) => branch(`Season ${s}`, weeks.filter((w) => w.season === s).map(weekLink)))),
+  boxLink('Leaderboard', 'Leaderboard', 'leaderboard'),
+);
 
 document.addEventListener('pointerdown', (e) => {
   if (!menu.contains(e.target) && !e.target.closest('dialog')) collapse();
@@ -57,26 +63,26 @@ menu.addEventListener('keydown', (e) => {
 // ---- Lightbox ----
 const box = document.createElement('dialog');
 box.className = 'lightbox';
-box.innerHTML = '<button type="button" class="close" aria-label="Close scores">&times;</button>';
+box.innerHTML = '<button type="button" class="close" aria-label="Close">&times;</button>';
 document.body.append(box);
 
-function openScores(week) {
+function openBox(title, src) {
   box.querySelector('iframe')?.remove();
   const frame = document.createElement('iframe');
-  frame.title = `Scores, Week ${week.week}, Season ${week.season}`;
-  frame.src = `scores/?embed=1#${slug(week)}`;
+  frame.title = title;
+  frame.src = src;
   box.setAttribute('aria-label', frame.title);
   box.append(frame);
   box.showModal();
-  history.pushState({ scores: true }, ''); // so the phone's Back button closes the lightbox
+  history.pushState({ box: true }, ''); // so the phone's Back button closes the lightbox
 }
 box.addEventListener('close', () => {
   box.querySelector('iframe')?.remove();
-  if (history.state?.scores) history.back();
+  if (history.state?.box) history.back();
 });
 window.addEventListener('popstate', () => { if (box.open) box.close(); });
 box.querySelector('.close').addEventListener('click', () => box.close());
 box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
-window.addEventListener('message', (e) => { // Escape pressed inside the scoreboard
+window.addEventListener('message', (e) => { // Escape pressed inside the page it shows
   if (e.origin === location.origin && e.data === 'close-scores') box.close();
 });

@@ -107,6 +107,13 @@ body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 #menu button[aria-expanded="true"]::after { transform: translateY(4px) rotate(225deg); }
 #menu :focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 @media (hover: hover) { #menu :is(button, a):hover { text-decoration: underline; text-underline-offset: 5px; } }
+/* Top level sits straight on the scene, with a dark edge so it reads over the chrome */
+#menu > :is(button, a) {
+  width: max-content; background: none;
+  text-shadow: 0 0 2px #000, 0 0 3px #000, 0 0 5px #000, 0 0 8px #000, 0 0 12px #000;
+}
+#menu > button::after { filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 3px #000); }
+#menu > [aria-expanded="false"] + .fold > ul { border-block-width: 0; }
 #menu > .fold { margin-left: 8px; }
 #menu > .fold > ul { padding: 0 6px; background: #000; border: 6px double #fff; border-radius: 12px; }
 #menu > .fold > ul > li { min-width: 128px; }

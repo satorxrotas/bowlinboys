@@ -56,3 +56,25 @@ export function standings(games, roster = []) {
   for (const name of roster) if (!players.has(name)) players.set(name, fresh(name));
   return [...players.values()].sort((a, b) => b.series - a.series);
 }
+
+// Games won, strikes and spares per player over any set of weeks.
+// The top finished score wins a game; if it is shared, everyone who bowled it gets the win.
+export function tally(weeks, roster = []) {
+  const players = new Map();
+  const get = (name) => {
+    if (!players.has(name)) players.set(name, { name, wins: 0, strikes: 0, spares: 0 });
+    return players.get(name);
+  };
+  for (const game of weeks.flatMap((w) => w.games)) {
+    const rows = Object.entries(game).map(([name, line]) => ({ name, ...scoreLine(line) }));
+    const best = Math.max(...rows.filter((r) => r.complete).map((r) => r.total));
+    for (const r of rows) {
+      const p = get(r.name);
+      p.strikes += r.strikes;
+      p.spares += r.spares;
+      if (r.complete && r.total === best) p.wins++;
+    }
+  }
+  roster.forEach(get);
+  return [...players.values()];
+}
