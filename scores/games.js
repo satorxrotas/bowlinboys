@@ -3,6 +3,9 @@
 //   X strike    / spare    - miss    e.g. "9/ -/ X 9- 44 8- 81 X 8- 6/7"
 // Totals, standings, strikes and spares are all worked out from the frames.
 // An unfinished game can simply stop early; it is shown but left out of the averages.
+// Everyone in the league, so players who haven't bowled yet can still set up a profile
+export const roster = ['Joe', 'Coop', 'Matt', 'Max', 'Sadie', 'Bill'];
+
 export const weeks = [
   {
     season: 1,

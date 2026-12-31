@@ -3,11 +3,19 @@
 // 1. Paste the link to your Drive folder between the quotes:
 const FOLDER_LINK = '';
 
-// 2. Everyone who gets a code. Add new players here, then run "setup" again.
-const PLAYERS = ['Joe', 'Coop', 'Matt', 'Max', 'Sadie'];
+// 2. Everyone who gets a code. To add a player, add a line, then run "setup" again.
+//    Leave a code empty ('') to have one made up. Capitals, spaces and dashes don't matter.
+//    Never put real codes in the public GitHub copy of this file.
+const PLAYERS = {
+  Joe: '',
+  Coop: '',
+  Matt: '',
+  Max: '',
+  Sadie: '',
+  Bill: '',
+};
 
 // 3. Choose "setup" in the toolbar and press Run. The codes appear in the log below.
-//    Running it again keeps existing codes. To change one: Project Settings > Script properties.
 
 const MAX_IMAGE = 300 * 1024; // bytes
 const MAX_WRONG = 10;         // wrong codes for one player...
@@ -16,13 +24,10 @@ const LOCK_SECONDS = 15 * 60; // ...before that player is locked for this long
 function setup() {
   folder_();
   const props = PropertiesService.getScriptProperties();
-  const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // nothing that looks alike
-  PLAYERS.forEach((name) => {
+  names_().forEach((name) => {
     const key = 'code-' + id_(name);
-    if (!props.getProperty(key)) {
-      const seed = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid());
-      props.setProperty(key, seed.slice(0, 6).map((b) => letters[(b & 255) % letters.length]).join(''));
-    }
+    if (PLAYERS[name]) props.setProperty(key, PLAYERS[name]);
+    else if (!props.getProperty(key)) props.setProperty(key, name.toUpperCase() + Math.floor(100 + Math.random() * 900));
     console.log(name + ': ' + props.getProperty(key));
   });
 }
@@ -31,7 +36,7 @@ function setup() {
 function doGet() {
   const photos = {};
   const folder = folder_();
-  PLAYERS.forEach((name) => {
+  names_().forEach((name) => {
     const files = folder.getFilesByName(fileName_(name));
     if (!files.hasNext()) return;
     const file = files.next();
@@ -46,7 +51,7 @@ function doPost(e) {
   try {
     lock.waitLock(15000);
     const ask = JSON.parse(e.postData.contents);
-    const name = PLAYERS.find((p) => id_(p) === ask.player);
+    const name = names_().find((p) => id_(p) === ask.player);
     if (!name) return reply_({ error: 'That player has no code yet.' });
 
     const cache = CacheService.getScriptCache();
@@ -54,7 +59,7 @@ function doPost(e) {
     const wrong = Number(cache.get(wrongKey) || 0);
     if (wrong >= MAX_WRONG) return reply_({ error: 'Too many wrong codes. Try again in 15 minutes.' });
     const code = PropertiesService.getScriptProperties().getProperty('code-' + id_(name));
-    if (!code || String(ask.code || '').trim().toUpperCase() !== code.trim().toUpperCase()) {
+    if (!code || plain_(ask.code) !== plain_(code)) {
       cache.put(wrongKey, String(wrong + 1), LOCK_SECONDS);
       return reply_({ error: "That code doesn't match this player." });
     }
@@ -90,6 +95,8 @@ function folder_() {
   if (!match) throw new Error('Paste your Drive folder link at the top of the script first.');
   return DriveApp.getFolderById(match[1]);
 }
+function names_() { return Object.keys(PLAYERS); }
+function plain_(code) { return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 function fileName_(name) { return name + ' - Bowlin Boys profile photo.jpg'; }
 function id_(name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
 function reply_(data) {

@@ -36,12 +36,13 @@ export function scoreLine(line) {
   return { frames, running, total: known[known.length - 1] ?? 0, complete, strikes, spares };
 }
 
-export function standings(games) {
+export function standings(games, roster = []) {
   const players = new Map();
+  const fresh = (name) => ({ name, scores: [], strikes: 0, spares: 0, series: 0, played: 0, high: 0 });
   games.forEach((game, g) => {
     for (const [name, line] of Object.entries(game)) {
       const s = scoreLine(line);
-      const p = players.get(name) ?? { name, scores: [], strikes: 0, spares: 0, series: 0, played: 0, high: 0 };
+      const p = players.get(name) ?? fresh(name);
       p.scores[g] = s;
       p.strikes += s.strikes;
       p.spares += s.spares;
@@ -49,5 +50,6 @@ export function standings(games) {
       players.set(name, p);
     }
   });
+  for (const name of roster) if (!players.has(name)) players.set(name, fresh(name));
   return [...players.values()].sort((a, b) => b.series - a.series);
 }

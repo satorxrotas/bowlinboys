@@ -1,4 +1,4 @@
-import { weeks } from './games.js';
+import { roster, weeks } from './games.js';
 import { scoreLine, standings } from './scoring.js';
 import { avatar, enabled, playerButton } from './players.js';
 
@@ -59,7 +59,7 @@ function gameSheet(game, number) {
 }
 
 function standingsTable(games) {
-  const list = standings(games);
+  const list = standings(games, enabled ? roster : []);
   const columns = ['Player', ...games.map((_, i) => `G${i + 1}`), 'Series', 'Avg', 'X', '/'];
   const labels = { X: 'Strikes', '/': 'Spares', Avg: 'Average' };
   const head = el('tr', {}, ...columns.map((c, i) => {
