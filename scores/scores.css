@@ -1,0 +1,104 @@
+@font-face {
+  font-family: "Marcellus";
+  src: url("../assets/marcellus.woff2") format("woff2");
+  font-display: block;
+}
+:root { --margin: 28px; --icon-h: 79.2px; --line: #fff; --faint: #6b6b6b; }
+* { box-sizing: border-box; }
+html { background: #000; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: #fff; background: #000;
+  font: 18px/1.3 "Marcellus", Georgia, serif;
+  padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+a { color: inherit; }
+a:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+
+/* Same corner marks, same places, as the front page */
+header {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: calc(var(--margin) + env(safe-area-inset-top, 0px)) var(--margin) 0;
+}
+header img { display: block; height: var(--icon-h); width: auto; }
+header div { text-align: center; }
+h1 { margin: 0; font-size: clamp(24px, 6.4vw, 52px); font-weight: 400; line-height: 1.05; letter-spacing: 0.05em; text-transform: uppercase; }
+#week { margin: 6px 0 0; font-size: 18px; }
+
+main { max-width: 1080px; margin: 0 auto; padding: 0 var(--margin); }
+#weeks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; padding: 24px var(--margin) 0; }
+#weeks[hidden] { display: none; }
+#weeks a { text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
+#weeks a[aria-current] { border-color: #fff; }
+
+/* Badge-style double frame around the standings */
+.standings { margin-top: 44px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; border: 4px double #fff; border-width: 6px; border-radius: 16px; font-size: 21px; font-variant-numeric: lining-nums; }
+th, td { font-weight: 400; text-align: center; padding: 13px 8px; }
+tr > :first-child { text-align: left; padding-left: 24px; }
+tr > :last-child { padding-right: 24px; }
+thead th { font-size: 16px; border-bottom: 2px solid #fff; }
+tbody tr:not(:last-child) > * { border-bottom: 1px solid #3a3a3a; }
+tbody th { font-size: 25px; }
+.series { font-size: 25px; }
+.out > * { color: #a8a8a8; }
+sup { line-height: 0; }
+.note { margin: 10px 0 0; font-size: 16px; color: #b5b5b5; }
+
+/* Circled winners */
+td span, .won > span:first-child { position: relative; display: inline-block; }
+.ring { position: absolute; left: -13px; right: -13px; top: -5px; bottom: -5px; width: calc(100% + 26px); height: calc(100% + 10px); overflow: visible; pointer-events: none; }
+.ring path { fill: none; stroke: #fff; stroke-width: 1.75; stroke-linecap: round; }
+
+/* Score sheets */
+.game { margin-top: 60px; }
+h2 { margin: 0 0 12px; font-size: 30px; font-weight: 400; line-height: 1.1; }
+h3 { margin: 0; font-weight: 400; }
+.sheet { border: 2px solid var(--line); }
+.row { display: grid; grid-template-columns: 116px 1fr 116px; }
+.row + .row { border-top: 2px solid var(--line); }
+.name { padding: 0 16px; font-size: 23px; align-self: center; }
+.total { display: grid; place-items: center; font-size: 28px; border-left: 2px solid var(--line); }
+.total small { font-size: 15px; color: #b5b5b5; text-align: center; line-height: 1.2; }
+.frames { display: grid; grid-template-columns: repeat(9, 2fr) 3fr; border-left: 2px solid var(--line); }
+.frame + .frame { border-left: 1px solid var(--faint); }
+.numbers { font-size: 16px; }
+.numbers .frame { text-align: center; padding: 5px 0; }
+.numbers .total { font-size: 16px; }
+.balls { display: grid; grid-template-columns: 1fr 1fr; height: 30px; }
+.tenth .balls { grid-template-columns: 1fr 1fr 1fr; }
+.balls span { display: grid; place-items: center; font-size: 18px; line-height: 1; }
+.balls span + span { border-left: 1px solid var(--faint); border-bottom: 1px solid var(--faint); }
+.tenth .balls span:first-child { border-bottom: 1px solid var(--faint); }
+.strike { background: #fff; color: #000; }
+.spare { background: linear-gradient(to bottom right, transparent calc(50% - 0.5px), #fff calc(50% + 0.5px)); }
+.running { height: 36px; display: grid; place-items: center; font-size: 21px; line-height: 1; }
+.key { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid #fff; vertical-align: middle; line-height: 1; }
+
+@media (max-width: 760px) {
+  :root { --margin: 20px; --icon-h: 63.8px; }
+  main { padding: 0 12px; }
+  #week { font-size: 16px; }
+  .standings { margin-top: 32px; }
+  table { font-size: 17px; border-radius: 12px; }
+  th, td { padding: 11px 2px; }
+  tr > :first-child { padding-left: 12px; }
+  tr > :last-child { padding-right: 10px; }
+  tbody th, .series { font-size: 19px; }
+  thead th { font-size: 14px; }
+  .key { width: 18px; height: 18px; font-size: 13px; }
+  .ring { left: -7px; width: calc(100% + 14px); top: -4px; height: calc(100% + 8px); }
+  .game { margin-top: 44px; }
+  h2 { font-size: 26px; padding-left: 2px; }
+  /* Name and total share a line above the frames, so all ten fit with no sideways scroll */
+  .row { grid-template-columns: 1fr auto; }
+  .name { padding: 9px 12px; font-size: 21px; }
+  .total { border-left: 0; padding: 0 20px; font-size: 24px; }
+  .frames { grid-column: 1 / -1; grid-row: 2; border-left: 0; border-top: 1px solid var(--faint); }
+  .numbers .name, .numbers .total { display: none; }
+  .numbers .frames { grid-row: 1; border-top: 0; }
+  .numbers { font-size: 14px; }
+  .balls { height: 23px; }
+  .balls span { font-size: 14px; }
+  .running { height: 29px; font-size: 15px; }
+}

@@ -1,0 +1,53 @@
+// Ten-pin scoring from a line of frames.
+export function scoreLine(line) {
+  const frames = line.trim().split(/\s+/);
+  const balls = [];
+  const starts = [];
+  let strikes = 0;
+  let spares = 0;
+  frames.forEach((frame, i) => {
+    starts.push(balls.length);
+    let up = 10; // pins standing
+    for (const mark of frame) {
+      let pins;
+      if (mark === 'X') { pins = 10; strikes++; }
+      else if (mark === '/') { pins = up; spares++; }
+      else if (mark === '-') pins = 0;
+      else if (/[1-9]/.test(mark)) pins = +mark;
+      else throw new Error(`Unknown mark "${mark}" in frame ${i + 1} of "${line}"`);
+      if (pins > up) throw new Error(`Too many pins in frame ${i + 1} of "${line}"`);
+      up -= pins;
+      if (up === 0) up = 10; // 10th frame: pins are set again
+      balls.push(pins);
+    }
+  });
+  let total = 0;
+  const running = frames.map((frame, i) => {
+    const s = starts[i];
+    const count = i === 9 ? 3 : frame === 'X' || frame.endsWith('/') ? 3 : 2;
+    const own = balls.slice(s, s + count);
+    // A strike or spare can't be scored until its bonus balls are thrown
+    if (total === null || (i < 9 && own.length < count)) return (total = null);
+    return (total += own.reduce((a, b) => a + b, 0));
+  });
+  const tenth = frames[9] ?? '';
+  const complete = frames.length === 10 && tenth.length === (/[X/]/.test(tenth) ? 3 : 2);
+  const known = running.filter((r) => r !== null);
+  return { frames, running, total: known[known.length - 1] ?? 0, complete, strikes, spares };
+}
+
+export function standings(games) {
+  const players = new Map();
+  games.forEach((game, g) => {
+    for (const [name, line] of Object.entries(game)) {
+      const s = scoreLine(line);
+      const p = players.get(name) ?? { name, scores: [], strikes: 0, spares: 0, series: 0, played: 0, high: 0 };
+      p.scores[g] = s;
+      p.strikes += s.strikes;
+      p.spares += s.spares;
+      if (s.complete) { p.series += s.total; p.played++; p.high = Math.max(p.high, s.total); }
+      players.set(name, p);
+    }
+  });
+  return [...players.values()].sort((a, b) => b.series - a.series);
+}

@@ -135,11 +135,13 @@ export async function createScene(canvas, modelBuffer) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const forHeight = (height / 2) * 1.2 / tan;
+    const reserve = w < h ? 76 : 0; // room for the scoreboard button on upright phones
+    const forHeight = (height / 2) * 1.2 / tan * (h / (h - reserve));
     const forWidth = radius * 1.08 / (tan * camera.aspect);
     camera.position.z = Math.max(forHeight, forWidth) + radius * 0.6;
     half.y = tan * camera.position.z;
     half.x = half.y * camera.aspect;
+    tilter.position.y = (reserve / h) * half.y;
     camera.updateProjectionMatrix();
   }
 

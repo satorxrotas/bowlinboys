@@ -1,7 +1,10 @@
 // Loading sequence: fetches the model and the 3D scene side by side,
 // drives the percentage, then hands over to the scene.
 const MODEL_URL = 'assets/spirit.glb';
-const MIN_COUNT_MS = 1800; // shortest time the counter takes to run 0-100
+// Shortest time the counter takes to run 0-100. Quicker when coming back from the scoreboard.
+let seen = false;
+try { seen = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch {}
+const MIN_COUNT_MS = seen ? 600 : 1800;
 
 const root = document.documentElement;
 const meter = document.getElementById('meter');
