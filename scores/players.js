@@ -1,18 +1,20 @@
 // Profile photos: shows them beside names, and lets a player change theirs with their code.
 import { API } from './config.js';
 
-const SIZE = 512;
+const SIZE = 384;
 export const enabled = !!API;
-let photos = {}; // id -> last updated
+let photos = {}; // id -> image
+const KEEP = 'bowlinboys-photos'; // last seen photos, so they show at once on the next visit
+try { if (enabled) photos = JSON.parse(localStorage.getItem(KEEP)) ?? {}; } catch {}
+const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(photos)); } catch {} };
 
 const idOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-const photoUrl = (id) => `${API}/photo/${id}?v=${photos[id]}`;
 
 function paint(node) {
   const { name } = node.dataset;
   const id = idOf(name);
   node.textContent = photos[id] ? '' : name[0];
-  node.style.backgroundImage = photos[id] ? `url("${photoUrl(id)}")` : '';
+  node.style.backgroundImage = photos[id] ? `url("${photos[id]}")` : '';
 }
 const repaint = () => document.querySelectorAll('.avatar').forEach(paint);
 
@@ -35,13 +37,14 @@ export function playerButton(name) {
   return b;
 }
 
-async function call(path, method, code, body) {
-  let res;
+async function call(action, player, code, image) {
+  let data;
   try {
-    res = await fetch(API + path, { method, body, headers: { 'x-player-code': code, ...(body && { 'content-type': 'image/jpeg' }) } });
+    // Sent as plain text on purpose: Google scripts don't answer the browser's pre-check for JSON
+    const res = await fetch(API, { method: 'POST', body: JSON.stringify({ action, player, code, image }) });
+    data = await res.json();
   } catch { throw new Error("Couldn't reach the server. Check your connection and try again."); }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? 'Something went wrong. Try again.');
+  if (data.error) throw new Error(data.error);
   return data;
 }
 
@@ -125,7 +128,7 @@ function openProfile(name) {
     e.preventDefault();
     run($('.unlock button'), 'Checking…', async () => {
       const typed = $('#player-code').value.trim();
-      await call(`/check/${id}`, 'POST', typed);
+      await call('check', id, typed);
       code = typed;
       $('.unlock').hidden = true;
       $('.edit').hidden = false;
@@ -165,16 +168,19 @@ function openProfile(name) {
   });
   $('.save').addEventListener('click', () => run($('.save'), 'Saving…', async () => {
     // Redrawn from the canvas, so location and other hidden photo data is never uploaded
-    const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.86));
-    photos[id] = (await call(`/photo/${id}`, 'PUT', code, blob)).updated;
+    const picture = canvas.toDataURL('image/jpeg', 0.86);
+    await call('save', id, code, picture.split(',')[1]);
+    photos[id] = picture;
+    keep();
     image = null;
     repaint();
     editing(false);
     status('Photo saved.');
   }));
   $('.remove').addEventListener('click', () => run($('.remove'), 'Removing…', async () => {
-    await call(`/photo/${id}`, 'DELETE', code);
+    await call('remove', id, code);
     delete photos[id];
+    keep();
     repaint();
     editing(false);
     status('Photo removed.');
@@ -186,5 +192,7 @@ function openProfile(name) {
 }
 
 if (enabled) {
-  fetch(`${API}/players`).then((r) => (r.ok ? r.json() : {})).then((p) => { photos = p; repaint(); }).catch(() => {});
+  fetch(API).then((r) => r.json()).then((d) => {
+    if (d.photos) { photos = d.photos; keep(); repaint(); }
+  }).catch(() => {});
 }
