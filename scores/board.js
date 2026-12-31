@@ -1,8 +1,8 @@
-import { weeks } from './games.js?v=10';
-import { MEDALS, medals } from './scoring.js?v=10';
-import { el, escapeToClose } from './ui.js?v=10';
-import { avatar, loadPhotos } from './players.js?v=10';
-import { api, guard, me } from './session.js?v=10';
+import { weeks } from './games.js?v=11';
+import { MEDALS, medals } from './scoring.js?v=11';
+import { el, escapeToClose } from './ui.js?v=11';
+import { avatar, loadPhotos } from './players.js?v=11';
+import { api, guard, me } from './session.js?v=11';
 
 const REFRESH = 8000; // how often to look for new messages while the board is open
 const $ = (id) => document.getElementById(id);
