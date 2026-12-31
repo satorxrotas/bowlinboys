@@ -137,8 +137,8 @@ export async function createScene(canvas, modelBuffer) {
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const reserve = w < h ? 76 : 0; // room for the scoreboard button on upright phones
     let forHeight = (height / 2) * 1.2 / tan;
-    if (reserve) { // between the menu and the button, without getting too small
-      const room = Math.max(h - reserve - 34 - 235, h * 0.52);
+    if (reserve) { // between the corner marks and the button, without getting too small
+      const room = Math.max(h - reserve - 34 - 100, h * 0.52);
       forHeight = (height * h) / (2 * tan * room) - radius * 0.6;
     }
     const forWidth = radius * 1.08 / (tan * camera.aspect);

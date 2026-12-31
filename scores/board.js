@@ -1,8 +1,8 @@
-import { MEDALS } from './scoring.js?v=17';
-import { el, escapeToClose } from './ui.js?v=17';
-import { avatar, loadPhotos } from './players.js?v=17';
-import { api, guard, me } from './session.js?v=17';
-import { markSeen, unlocked, visible } from './unread.js?v=17';
+import { MEDALS } from './scoring.js?v=18';
+import { el, escapeToClose } from './ui.js?v=18';
+import { avatar, loadPhotos } from './players.js?v=18';
+import { api, guard, me } from './session.js?v=18';
+import { markSeen, unlocked, visible } from './unread.js?v=18';
 
 // Stickers everyone has. Sent as a message holding just the emoji, so the Google script needs no change.
 const FREE = [{ emoji: '🎳', name: 'Bowling' }];

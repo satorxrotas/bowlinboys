@@ -1,8 +1,8 @@
 // Loading sequence: fetches the model and the 3D scene side by side,
 // drives the percentage, then hands over to the scene.
-import { MEMBERS } from './scores/config.js?v=17';
-import { api, session, signIn } from './scores/session.js?v=17';
-import { homeScreen } from './homescreen.js?v=17';
+import { MEMBERS } from './scores/config.js?v=18';
+import { api, session, signIn } from './scores/session.js?v=18';
+import { homeScreen } from './homescreen.js?v=18';
 
 const MODEL_URL = 'assets/spirit.glb';
 // Shortest time the counter takes to run 0-100. Quicker when coming back from the scoreboard.
@@ -125,7 +125,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 try {
   const counted = runCounter();
-  const code = import('./scene.js?v=17').then((m) => { progress.code = 1; return m; });
+  const code = import('./scene.js?v=18').then((m) => { progress.code = 1; return m; });
   const [buffer, { createScene }] = await Promise.all([fetchModel(), code]);
   const scene = await createScene(canvas, buffer);
   progress.ready = 1;

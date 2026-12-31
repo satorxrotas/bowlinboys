@@ -1,10 +1,10 @@
-// Home page menu: Scores > Season > Week, and Leaderboard.
+// Home page menu, behind the hamburger: Scores > Season > Week, Leaderboard, Players.
 // Built from scores/games.js, so new weeks appear by themselves.
-import { weeks } from './scores/games.js?v=17';
-import { MEMBERS } from './scores/config.js?v=17';
-import { api, session } from './scores/session.js?v=17';
-import { unread } from './scores/unread.js?v=17';
-import { slug } from './scores/scoring.js?v=17';
+import { weeks } from './scores/games.js?v=18';
+import { MEMBERS } from './scores/config.js?v=18';
+import { api, session } from './scores/session.js?v=18';
+import { unread } from './scores/unread.js?v=18';
+import { slug } from './scores/scoring.js?v=18';
 
 const menu = document.getElementById('menu');
 let made = 0;
@@ -42,6 +42,7 @@ function boxLink(label, title, page, hash = '') {
   a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
+    if (menu.contains(a)) { collapse(); burger.focus(); }
     openBox(title, `${page}/?embed=1${hash}`);
   });
   return a;
@@ -49,11 +50,26 @@ function boxLink(label, title, page, hash = '') {
 const weekLink = (w) => [boxLink(`Week ${w.week}`, `Scores, Week ${w.week}, Season ${w.season}`, 'scores', `#${slug(w)}`)];
 
 const seasons = [...new Set(weeks.map((w) => w.season))];
-menu.append(
+const burger = document.createElement('button');
+burger.type = 'button';
+burger.className = 'burger';
+burger.setAttribute('aria-label', 'Menu');
+burger.setAttribute('aria-expanded', 'false');
+burger.setAttribute('aria-controls', 'menu-panel');
+burger.innerHTML = '<i></i><i></i><i></i>';
+burger.addEventListener('click', () => {
+  if (burger.getAttribute('aria-expanded') === 'true') collapse();
+  else burger.setAttribute('aria-expanded', 'true');
+});
+const panel = document.createElement('div');
+panel.className = 'panel';
+panel.id = 'menu-panel';
+panel.append(
   ...branch('Scores', seasons.map((s) => branch(`Season ${s}`, weeks.filter((w) => w.season === s).map(weekLink)))),
   boxLink('Leaderboard', 'Leaderboard', 'leaderboard'),
   boxLink('Players', 'Players', 'players'),
 );
+menu.append(burger, panel);
 
 document.addEventListener('pointerdown', (e) => {
   if (!menu.contains(e.target) && !e.target.closest('dialog')) collapse();
@@ -61,7 +77,7 @@ document.addEventListener('pointerdown', (e) => {
 menu.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   collapse();
-  menu.querySelector('button').focus();
+  burger.focus();
 });
 
 // ---- Lightbox ----
