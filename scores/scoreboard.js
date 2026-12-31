@@ -1,6 +1,6 @@
-import { roster, weeks } from './games.js';
-import { scoreLine, standings } from './scoring.js';
-import { avatar, enabled, playerButton } from './players.js';
+import { roster, weeks } from './games.js?v=5';
+import { scoreLine, standings } from './scoring.js?v=5';
+import { avatar, enabled, playerButton } from './players.js?v=5';
 
 const el = (tag, props = {}, ...kids) => {
   const n = document.createElement(tag);
