@@ -1,8 +1,8 @@
-import { weeks } from './games.js?v=11';
-import { MEDALS, medals } from './scoring.js?v=11';
-import { el, escapeToClose } from './ui.js?v=11';
-import { avatar, loadPhotos } from './players.js?v=11';
-import { api, guard, me } from './session.js?v=11';
+import { weeks } from './games.js?v=12';
+import { MEDALS, medals } from './scoring.js?v=12';
+import { el, escapeToClose } from './ui.js?v=12';
+import { avatar, loadPhotos } from './players.js?v=12';
+import { api, guard, me } from './session.js?v=12';
 
 const REFRESH = 8000; // how often to look for new messages while the board is open
 const $ = (id) => document.getElementById(id);
@@ -29,11 +29,19 @@ function line(m) {
     el('div', { className: 'said' }, el('div', { className: 'by' }, el('strong', {}, m.by), time), body));
 }
 
+// Matt's photo went up before the board opened, so his line is added here
+const EARLIER = [{ id: 'matt-photo', at: 1798703393000, by: 'Matt', event: 'photo' }];
+function withEarlier(messages) {
+  if (messages.length >= 200) return messages; // long since scrolled away
+  return [...EARLIER, ...messages].sort((a, b) => a.at - b.at);
+}
+
 let shown = '';
 let newest;
 let all = [];
-function draw(messages) {
-  all = messages;
+function draw(latest) {
+  all = latest;
+  const messages = withEarlier(latest);
   const key = messages.map((m) => m.id).join();
   if (key === shown && log.children.length) return;
   const atEnd = !shown || log.scrollHeight - log.scrollTop - log.clientHeight < 80;

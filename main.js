@@ -1,7 +1,8 @@
 // Loading sequence: fetches the model and the 3D scene side by side,
 // drives the percentage, then hands over to the scene.
-import { MEMBERS } from './scores/config.js?v=11';
-import { api, session, signIn } from './scores/session.js?v=11';
+import { MEMBERS } from './scores/config.js?v=12';
+import { api, session, signIn } from './scores/session.js?v=12';
+import { homeScreen } from './homescreen.js?v=12';
 
 const MODEL_URL = 'assets/spirit.glb';
 // Shortest time the counter takes to run 0-100. Quicker when coming back from the scoreboard.
@@ -67,8 +68,10 @@ function runCounter() {
 // The front door: asks for a player code once, then remembers this device
 async function door() {
   if (!MEMBERS) return;
+  const to = new URLSearchParams(location.search).get('to');
   if (session()) {
     api('me').catch(() => {}); // signs out here if the player's code has since changed
+    await homeScreen();
     return;
   }
   const form = document.getElementById('door');
@@ -94,13 +97,16 @@ async function door() {
       } finally { button.disabled = false; }
     });
   });
+  // The Home Screen icon opens whatever address is showing, so make that the front page
+  history.replaceState(null, '', location.pathname);
+  await wait(500);
+  await homeScreen();
   // Someone sent straight to a page inside goes there now
-  const to = new URLSearchParams(location.search).get('to');
   if (/^(scores|leaderboard|players|board)\/(#[\w-]*)?$/.test(to ?? '')) {
     location.replace(to);
     await new Promise(() => {});
   }
-  await wait(600);
+  await wait(100);
   root.classList.remove('door');
   form.hidden = true;
 }
@@ -109,7 +115,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 try {
   const counted = runCounter();
-  const code = import('./scene.js?v=11').then((m) => { progress.code = 1; return m; });
+  const code = import('./scene.js?v=12').then((m) => { progress.code = 1; return m; });
   const [buffer, { createScene }] = await Promise.all([fetchModel(), code]);
   const scene = await createScene(canvas, buffer);
   progress.ready = 1;
