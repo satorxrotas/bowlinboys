@@ -1,15 +1,13 @@
-import { weeks } from './games.js?v=12';
-import { MEDALS, medals } from './scoring.js?v=12';
-import { el, escapeToClose } from './ui.js?v=12';
-import { avatar, loadPhotos } from './players.js?v=12';
-import { api, guard, me } from './session.js?v=12';
+import { MEDALS } from './scoring.js?v=13';
+import { el, escapeToClose } from './ui.js?v=13';
+import { avatar, loadPhotos } from './players.js?v=13';
+import { api, guard, me } from './session.js?v=13';
+import { markSeen, unlocked, visible } from './unread.js?v=13';
 
 const REFRESH = 8000; // how often to look for new messages while the board is open
 const $ = (id) => document.getElementById(id);
 const log = $('messages');
 const input = $('text');
-const earned = medals(weeks);
-const unlocked = (name, i) => !!earned.get(name)?.[i];
 
 const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
 const day = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
@@ -29,19 +27,13 @@ function line(m) {
     el('div', { className: 'said' }, el('div', { className: 'by' }, el('strong', {}, m.by), time), body));
 }
 
-// Matt's photo went up before the board opened, so his line is added here
-const EARLIER = [{ id: 'matt-photo', at: 1798703393000, by: 'Matt', event: 'photo' }];
-function withEarlier(messages) {
-  if (messages.length >= 200) return messages; // long since scrolled away
-  return [...EARLIER, ...messages].sort((a, b) => a.at - b.at);
-}
-
 let shown = '';
 let newest;
 let all = [];
 function draw(latest) {
   all = latest;
-  const messages = withEarlier(latest);
+  const messages = visible(latest);
+  if (!document.hidden) markSeen(latest);
   const key = messages.map((m) => m.id).join();
   if (key === shown && log.children.length) return;
   const atEnd = !shown || log.scrollHeight - log.scrollTop - log.clientHeight < 80;
@@ -53,8 +45,6 @@ function draw(latest) {
   let last = '';
   const items = [];
   for (const m of messages) {
-    // A sticker only shows if its sender has really earned it
-    if (m.sticker && !unlocked(m.by, MEDALS.findIndex((x) => x.emoji === m.sticker))) continue;
     const today = day.format(new Date(m.at));
     if (today !== last) items.push(el('li', { className: 'day' }, today));
     last = today;

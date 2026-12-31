@@ -1,8 +1,10 @@
 // Home page menu: Scores > Season > Week, and Leaderboard.
 // Built from scores/games.js, so new weeks appear by themselves.
-import { weeks } from './scores/games.js?v=12';
-import { MEMBERS } from './scores/config.js?v=12';
-import { slug } from './scores/scoring.js?v=12';
+import { weeks } from './scores/games.js?v=13';
+import { MEMBERS } from './scores/config.js?v=13';
+import { api, session } from './scores/session.js?v=13';
+import { unread } from './scores/unread.js?v=13';
+import { slug } from './scores/scoring.js?v=13';
 
 const menu = document.getElementById('menu');
 let made = 0;
@@ -72,6 +74,28 @@ if (MEMBERS) { // the button at the bottom opens the message board
   const button = boxLink('Message Board', 'Message board', 'board');
   button.className = 'enter';
   document.querySelector('.enter').replaceWith(button);
+
+  // Red bubble with the number of messages this player hasn't seen
+  const bubble = document.createElement('span');
+  bubble.className = 'bubble';
+  bubble.hidden = true;
+  button.append(bubble);
+  let messages = [];
+  const count = () => {
+    const n = session() ? unread(messages) : 0;
+    bubble.textContent = n > 99 ? '99+' : n;
+    bubble.hidden = !n;
+    button.setAttribute('aria-label', n ? `Message Board, ${n} new` : 'Message Board');
+  };
+  const look = async () => {
+    if (!session() || document.hidden || box.open) return;
+    try { ({ messages } = await api('board')); count(); } catch {} // offline: try again next time
+  };
+  document.addEventListener('entered', look);
+  document.addEventListener('visibilitychange', look);
+  window.addEventListener('storage', count); // the open board marks messages as seen
+  box.addEventListener('close', () => { count(); look(); });
+  setInterval(look, 30000);
 }
 
 function openBox(title, src) {
