@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/jsm/libs/meshopt_decoder.module.js';
+import { createControls } from './controls.js';
 
 // ---- Things to tweak -------------------------------------------------
 const SPIN = 0.26;          // figure, radians/sec (front face travels to the right)
@@ -106,7 +107,20 @@ export async function createScene(canvas, modelBuffer) {
   const figure = new THREE.Group();
   figure.add(model);
   figure.rotation.y = START_ANGLE;
-  scene.add(figure);
+  const tilter = new THREE.Group();
+  tilter.add(figure);
+  scene.add(tilter);
+
+  const half = { x: 1, y: 1 };
+  const raycaster = new THREE.Raycaster();
+  const controls = createControls(canvas, {
+    half: () => half,
+    extent: { x: radius, y: height / 2 },
+    pick(p) {
+      raycaster.setFromCamera(p, camera);
+      return raycaster.intersectObject(figure, true)[0]?.point ?? null;
+    },
+  });
 
   const orbiters = ORBITERS.map((o) => {
     const light = new THREE.PointLight(o.c, 0, 0, 0);
@@ -115,8 +129,8 @@ export async function createScene(canvas, modelBuffer) {
   });
 
   function resize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const w = canvas.clientWidth || 1;
+    const h = canvas.clientHeight || 1;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -124,6 +138,8 @@ export async function createScene(canvas, modelBuffer) {
     const forHeight = (height / 2) * 1.2 / tan;
     const forWidth = radius * 1.08 / (tan * camera.aspect);
     camera.position.z = Math.max(forHeight, forWidth) + radius * 0.6;
+    half.y = tan * camera.position.z;
+    half.x = half.y * camera.aspect;
     camera.updateProjectionMatrix();
   }
 
@@ -140,7 +156,7 @@ export async function createScene(canvas, modelBuffer) {
   }
 
   resize();
-  window.addEventListener('resize', resize);
+  new ResizeObserver(() => { resize(); renderer.render(scene, camera); }).observe(canvas);
   pose(0);
   await renderer.compileAsync(scene, camera);
   renderer.render(scene, camera); // uploads everything now, so the reveal is smooth
@@ -156,7 +172,14 @@ export async function createScene(canvas, modelBuffer) {
         last = now;
         time += dt;
         const speed = calm.matches ? 0 : 1;
-        figure.rotation.y += SPIN * dt * speed;
+        controls.update(dt, SPIN * speed);
+        const { view } = controls;
+        figure.rotation.y = START_ANGLE + view.yaw;
+        tilter.rotation.x = view.tilt;
+        camera.position.x = view.x;
+        camera.position.y = view.y;
+        camera.zoom = view.zoom;
+        camera.updateProjectionMatrix();
         turn += LIGHT_SPIN * dt * speed;
         const t = Math.min(time / FADE_UP, 1);
         pose(t * t * (3 - 2 * t));
