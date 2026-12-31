@@ -9,7 +9,7 @@ export const roster = ['Joe', 'Coop', 'Matt', 'Max', 'Sadie', 'Bill'];
 export const weeks = [
   {
     season: 1,
-    week: 'II',
+    week: 'I',
     games: [
       {
         Max: '6/ 8- 7- 81 4/ 8- 8- 6- 6- -7',

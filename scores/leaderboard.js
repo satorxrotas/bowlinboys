@@ -1,7 +1,7 @@
-import { roster, weeks } from './games.js?v=8';
-import { slug, tally } from './scoring.js?v=8';
-import { circle, el, escapeToClose } from './ui.js?v=8';
-import { avatar, enabled, playerButton } from './players.js?v=8';
+import { roster, weeks } from './games.js?v=9';
+import { slug, tally } from './scoring.js?v=9';
+import { circle, el, escapeToClose } from './ui.js?v=9';
+import { avatar, enabled, playerButton } from './players.js?v=9';
 
 const STATS = [
   { key: 'wins', most: 'Most games won', short: 'Games won' },
