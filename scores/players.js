@@ -1,5 +1,5 @@
 // Profile photos: shows them beside names, and lets a player change theirs with their code.
-import { API } from './config.js?v=7';
+import { API } from './config.js?v=8';
 
 const SIZE = 384;
 export const enabled = !!API;

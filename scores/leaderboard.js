@@ -1,7 +1,7 @@
-import { roster, weeks } from './games.js?v=7';
-import { slug, tally } from './scoring.js?v=7';
-import { circle, el, escapeToClose } from './ui.js?v=7';
-import { avatar, enabled, playerButton } from './players.js?v=7';
+import { roster, weeks } from './games.js?v=8';
+import { slug, tally } from './scoring.js?v=8';
+import { circle, el, escapeToClose } from './ui.js?v=8';
+import { avatar, enabled, playerButton } from './players.js?v=8';
 
 const STATS = [
   { key: 'wins', most: 'Most games won', short: 'Games won' },
@@ -61,7 +61,7 @@ const views = seasons.flatMap((season) => {
 function show() {
   // Opens on the latest season
   const view = views.find((v) => `#${v.id}` === location.hash) ?? views.findLast((v) => v.season);
-  const list = tally(view.weeks, enabled ? roster : []);
+  const list = tally(view.weeks, enabled && view.season ? roster : []);
   document.getElementById('week').textContent = view.title;
   board.replaceChildren(...(view.season ? [leaders(list)] : []), table(list, `Leaderboard, ${view.title}`));
   for (const a of tabs.children) {

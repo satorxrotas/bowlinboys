@@ -1,7 +1,7 @@
-import { roster, weeks } from './games.js?v=7';
-import { scoreLine, slug, standings } from './scoring.js?v=7';
-import { circle, el, escapeToClose } from './ui.js?v=7';
-import { avatar, enabled, playerButton } from './players.js?v=7';
+import { roster, weeks } from './games.js?v=8';
+import { scoreLine, slug, standings } from './scoring.js?v=8';
+import { circle, el, escapeToClose } from './ui.js?v=8';
+import { avatar, enabled, playerButton } from './players.js?v=8';
 
 const spoken = { X: 'strike', '/': 'spare', '-': 'miss' };
 
@@ -46,8 +46,8 @@ function gameSheet(game, number) {
   return section;
 }
 
-function standingsTable(games) {
-  const list = standings(games, enabled ? roster : []);
+function standingsTable(games, extras) {
+  const list = standings(games, extras);
   const columns = ['Player', ...games.map((_, i) => `G${i + 1}`), 'Series', 'Avg', 'X', '/'];
   const labels = { X: 'Strikes', '/': 'Spares', Avg: 'Average' };
   const head = el('tr', {}, ...columns.map((c, i) => {
@@ -72,7 +72,7 @@ function standingsTable(games) {
     el('td', {}, p.played ? (p.series / p.played).toFixed(1).replace('.0', '') : '–'),
     el('td', {}, String(p.strikes)),
     el('td', {}, String(p.spares))));
-  const wrap = el('section', { className: 'standings' },
+  const wrap = el('section', { className: games.length > 3 ? 'standings many' : 'standings' },
     el('table', {}, el('caption', { className: 'sr' }, 'Standings for the week'), el('thead', {}, head), el('tbody', {}, ...body)));
   if (list.some((p) => p.scores.some((s) => s && !s.complete))) {
     wrap.append(el('p', { className: 'note' }, '* Unfinished game, not counted in series or average.'));
@@ -85,7 +85,7 @@ const tabs = document.getElementById('weeks');
 
 function show(week) {
   document.getElementById('week').textContent = `Week ${week.week}, Season ${week.season}`;
-  board.replaceChildren(standingsTable(week.games), ...week.games.map((g, i) => gameSheet(g, i + 1)));
+  board.replaceChildren(standingsTable(week.games, enabled && week === weeks[weeks.length - 1] ? roster : []), ...week.games.map((g, i) => gameSheet(g, i + 1)));
   for (const a of tabs.children) a.toggleAttribute('aria-current', a.hash === `#${slug(week)}`);
 }
 const pick = () => weeks.find((w) => `#${slug(w)}` === location.hash) ?? weeks[weeks.length - 1];
