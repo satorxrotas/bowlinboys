@@ -48,6 +48,23 @@ body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
     scale(var(--icon-scale));
 }
 
+/* Winged figure: waits behind the logo, then mirrors its move into the upper right */
+.spirit {
+  position: fixed; top: 0; right: 0;
+  height: var(--logo-h); aspect-ratio: 298.19 / 308.56;
+  transform-origin: 100% 0;
+  transform: translate(calc(-50vw + 50% * 0.58), calc(var(--vh) / 2 - 50% * 0.58 - var(--lift))) scale(0.58);
+  transition: transform 1.3s cubic-bezier(0.7, 0, 0.15, 1);
+  visibility: hidden; overflow: visible; pointer-events: none;
+  fill: #fff; stroke: #000; stroke-width: 12; stroke-linejoin: round; paint-order: stroke;
+}
+.loaded .spirit {
+  visibility: visible;
+  transform:
+    translate(calc(-1 * var(--margin) - env(safe-area-inset-right, 0px)), calc(var(--margin) + env(safe-area-inset-top, 0px)))
+    scale(var(--icon-scale));
+}
+
 #meter {
   position: fixed; left: 0; right: 0;
   top: calc(var(--vh) / 2 + var(--logo-h) / 2 - var(--lift) + 24px);
@@ -65,14 +82,14 @@ body { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 
 @keyframes fade { from { opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) { .brand { transition-duration: 0.01s; } }
+@media (prefers-reduced-motion: reduce) { .brand, .spirit { transition-duration: 0.01s; } }
 
 #ticker {
   position: fixed; left: 0; right: 0; bottom: 0;
   height: var(--ticker-h); padding-bottom: var(--safe-b);
   overflow: hidden; background: #000; color: #fff;
   border-top: 2px solid #fff; box-sizing: content-box;
-  font: 18px/1 "Marcellus", Georgia, serif; letter-spacing: 0.04em;
+  font: 18px/1 "Marcellus", Georgia, serif; letter-spacing: 0.06em; text-transform: uppercase;
   transform: translateY(105%); visibility: hidden;
   transition: transform 0.9s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.5s;
 }
