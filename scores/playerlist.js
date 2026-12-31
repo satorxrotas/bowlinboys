@@ -1,9 +1,9 @@
-import { roster, weeks } from './games.js?v=13';
-import { MEDALS, medals, standings } from './scoring.js?v=13';
-import { el, escapeToClose } from './ui.js?v=13';
-import { avatar, hasPhoto, openProfile } from './players.js?v=13';
-import { MEMBERS } from './config.js?v=13';
-import { guard, me, signOut } from './session.js?v=13';
+import { roster, weeks } from './games.js?v=15';
+import { MEDALS, medals, standings } from './scoring.js?v=15';
+import { el, escapeToClose } from './ui.js?v=15';
+import { avatar, hasPhoto, openProfile } from './players.js?v=15';
+import { MEMBERS } from './config.js?v=15';
+import { guard, me, signOut } from './session.js?v=15';
 
 const list = document.getElementById('players');
 const won = medals(weeks);

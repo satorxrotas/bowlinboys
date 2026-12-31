@@ -1,9 +1,11 @@
-import { MEDALS } from './scoring.js?v=13';
-import { el, escapeToClose } from './ui.js?v=13';
-import { avatar, loadPhotos } from './players.js?v=13';
-import { api, guard, me } from './session.js?v=13';
-import { markSeen, unlocked, visible } from './unread.js?v=13';
+import { MEDALS } from './scoring.js?v=15';
+import { el, escapeToClose } from './ui.js?v=15';
+import { avatar, loadPhotos } from './players.js?v=15';
+import { api, guard, me } from './session.js?v=15';
+import { markSeen, unlocked, visible } from './unread.js?v=15';
 
+// Stickers everyone has. Sent as a message holding just the emoji, so the Google script needs no change.
+const FREE = [{ emoji: '🎳', name: 'Bowling' }];
 const REFRESH = 8000; // how often to look for new messages while the board is open
 const $ = (id) => document.getElementById(id);
 const log = $('messages');
@@ -19,9 +21,11 @@ function line(m) {
   if (m.event === 'photo') {
     return el('li', { className: 'event' }, avatar(m.by), el('p', {}, `${m.by} added a profile pic`), time);
   }
-  const i = MEDALS.findIndex((x) => x.emoji === m.sticker);
-  const body = m.sticker
-    ? el('p', { className: 'sticker', role: 'img', ariaLabel: `${MEDALS[i]?.name} sticker` }, m.sticker)
+  const free = FREE.find((x) => x.emoji === m.text);
+  const sticker = m.sticker ?? free?.emoji;
+  const name = (free ?? MEDALS.find((x) => x.emoji === sticker))?.name;
+  const body = sticker
+    ? el('p', { className: 'sticker', role: 'img', ariaLabel: `${name} sticker` }, sticker)
     : el('p', { className: 'text' }, m.text);
   return el('li', { className: m.by === me() ? 'mine' : '' }, avatar(m.by),
     el('div', { className: 'said' }, el('div', { className: 'by' }, el('strong', {}, m.by), time), body));
@@ -104,7 +108,13 @@ $('compose').addEventListener('submit', async (e) => {
 });
 
 function stickers() {
-  $('stickers').replaceChildren(...MEDALS.map((m, i) => {
+  const free = FREE.map((s) => {
+    const b = el('button', { type: 'button', className: 'tile', title: `Send ${s.emoji}` }, s.emoji);
+    b.setAttribute('aria-label', `Send ${s.name} sticker`);
+    b.addEventListener('click', () => post({ text: s.emoji }));
+    return b;
+  });
+  $('stickers').replaceChildren(...free, ...MEDALS.map((m, i) => {
     const open = unlocked(me(), i);
     const b = el('button', { type: 'button', className: open ? 'tile' : 'tile locked' }, m.emoji);
     b.setAttribute('aria-label', open ? `Send ${m.name} sticker` : `${m.name} sticker, locked. Unlocks by ${m.how}.`);
