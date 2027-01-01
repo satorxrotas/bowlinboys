@@ -1,7 +1,7 @@
 // Which board messages this player hasn't seen yet. Shared by the board and the home page bubble.
-import { weeks } from './games.js?v=23';
-import { MEDALS, medals } from './scoring.js?v=23';
-import { me } from './session.js?v=23';
+import { weeks } from './games.js?v=24';
+import { MEDALS, medals } from './scoring.js?v=24';
+import { me } from './session.js?v=24';
 
 const earned = medals(weeks);
 export const unlocked = (name, i) => !!earned.get(name)?.[i];
@@ -9,9 +9,15 @@ export const unlocked = (name, i) => !!earned.get(name)?.[i];
 // Matt's photo went up before the board opened, so his line is added here
 const EARLIER = [{ id: 'matt-photo', at: 1798703393000, by: 'Matt', event: 'photo' }];
 
+// Posts itself at midnight, by each phone's own clock. To see it early: board/?preview=newyear
+export const PREVIEW = new URLSearchParams(location.search).get('preview') === 'newyear';
+export const NEW_YEAR = { id: 'new-year-2027', at: PREVIEW ? Date.now() : new Date(2027, 0, 1).getTime(), event: 'newyear', by: '', text: 'Happy New Year!' };
+
 // Everything the board shows, oldest first. A sticker only counts if its sender has earned it.
 export function visible(messages) {
-  const all = messages.length >= 200 ? messages : [...EARLIER, ...messages].sort((a, b) => a.at - b.at);
+  const full = messages.length >= 200; // the oldest ones have dropped off
+  const own = [...EARLIER, NEW_YEAR].filter((m) => m.at <= Date.now() && (!full || m.at > messages[0].at));
+  const all = [...own, ...messages].sort((a, b) => a.at - b.at);
   return all.filter((m) => !m.sticker || unlocked(m.by, MEDALS.findIndex((x) => x.emoji === m.sticker)));
 }
 
