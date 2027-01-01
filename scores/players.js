@@ -1,7 +1,7 @@
 // Profile photos: shows them beside names, and lets a player change their own.
-import { API, MEMBERS } from './config.js?v=30';
-import { slideOpen, slideClose } from '../slide.js?v=30';
-import { api, me, session } from './session.js?v=30';
+import { API, MEMBERS } from './config.js?v=31';
+import { slideOpen, slideClose } from '../slide.js?v=31';
+import { api, me, session } from './session.js?v=31';
 
 const SIZE = 384;
 export const enabled = !!API;

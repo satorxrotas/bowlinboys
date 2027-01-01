@@ -1,9 +1,9 @@
-import { roster, canceled, weeks } from './games.js?v=30';
-import { calendar, slug, tally } from './scoring.js?v=30';
-import { circle, crossedOut, el, escapeToClose } from './ui.js?v=30';
-import { countUp } from './countup.js?v=30';
-import { guard } from './session.js?v=30';
-import { avatar, enabled, everyone, playerButton } from './players.js?v=30';
+import { roster, canceled, weeks } from './games.js?v=31';
+import { calendar, slug, tally } from './scoring.js?v=31';
+import { circle, crossedOut, el, escapeToClose } from './ui.js?v=31';
+import { countUp } from './countup.js?v=31';
+import { guard } from './session.js?v=31';
+import { avatar, enabled, everyone, playerButton } from './players.js?v=31';
 
 const STATS = [
   { key: 'wins', most: 'Most games won', short: 'Games won' },

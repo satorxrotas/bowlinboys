@@ -1,14 +1,18 @@
-import { MEDALS } from './scoring.js?v=30';
-import { el, escapeToClose } from './ui.js?v=30';
-import { avatar, loadPhotos } from './players.js?v=30';
-import { badge } from '../badge.js?v=30';
-import { api, guard, me } from './session.js?v=30';
-import { birthdayLine, firstBirthday } from './birthday.js?v=30';
-import { firstShow, newYearLine } from './newyear.js?v=30';
-import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=30';
+import { MEDALS } from './scoring.js?v=31';
+import { el, escapeToClose } from './ui.js?v=31';
+import { avatar, loadPhotos } from './players.js?v=31';
+import { badge } from '../badge.js?v=31';
+import { api, guard, me } from './session.js?v=31';
+import { birthdayLine, firstBirthday } from './birthday.js?v=31';
+import { bringToLife, launch } from './sticker.js?v=31';
+import { firstShow, newYearLine } from './newyear.js?v=31';
+import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=31';
 
 // Stickers everyone has. Sent as a message holding just the emoji, so the Google script needs no change.
+// An invisible mark on the end tells it apart from the same emoji typed into a message.
 const FREE = [{ emoji: '🎳', name: 'Bowling' }];
+const MARK = '\u200b';
+const MARKED_SINCE = 1798808525000; // before this, every lone 🎳 counts as a sticker
 const REFRESH = 8000; // how often to look for new messages while the board is open
 const $ = (id) => document.getElementById(id);
 const log = $('messages');
@@ -27,12 +31,13 @@ function line(m) {
   if (m.event === 'photo') {
     return el('li', { className: 'event' }, avatar(m.by), el('p', {}, `${m.by} added a profile pic`), time);
   }
-  const free = FREE.find((x) => x.emoji === m.text);
+  const free = FREE.find((x) => m.text === x.emoji + MARK || (m.text === x.emoji && m.at < MARKED_SINCE));
   const sticker = m.sticker ?? free?.emoji;
   const name = (free ?? MEDALS.find((x) => x.emoji === sticker))?.name;
   const body = sticker
-    ? el('p', { className: 'sticker', role: 'img', ariaLabel: `${name} sticker` }, sticker)
+    ? el('p', { className: 'sticker', role: 'img', ariaLabel: `${name} sticker` }, el('span', {}, sticker))
     : el('p', { className: 'text' }, m.text);
+  if (sticker) bringToLife(body, m.id);
   return el('li', { className: m.by === me() ? 'mine' : '' }, avatar(m.by),
     el('div', { className: 'said' }, el('div', { className: 'by' }, el('strong', {}, m.by), time), body));
 }
@@ -121,7 +126,7 @@ function stickers() {
   const free = FREE.map((s) => {
     const b = el('button', { type: 'button', className: 'tile', title: `Send ${s.emoji}` }, s.emoji);
     b.setAttribute('aria-label', `Send ${s.name} sticker`);
-    b.addEventListener('click', () => post({ text: s.emoji }));
+    b.addEventListener('click', () => { if (!busy) launch(b, s.emoji); post({ text: s.emoji + MARK }); });
     return b;
   });
   $('stickers').replaceChildren(...free, ...MEDALS.map((m, i) => {
@@ -129,7 +134,11 @@ function stickers() {
     const b = el('button', { type: 'button', className: open ? 'tile' : 'tile locked' }, m.emoji);
     b.setAttribute('aria-label', open ? `Send ${m.name} sticker` : `${m.name} sticker, locked. Unlocks by ${m.how}.`);
     b.title = open ? `Send ${m.emoji}` : `Unlocks by ${m.how}`;
-    b.addEventListener('click', () => (open ? post({ sticker: m.emoji }) : say(`${m.emoji} unlocks by ${m.how}.`)));
+    b.addEventListener('click', () => {
+      if (!open) return say(`${m.emoji} unlocks by ${m.how}.`);
+      if (!busy) launch(b, m.emoji);
+      return post({ sticker: m.emoji });
+    });
     return b;
   }));
 }
