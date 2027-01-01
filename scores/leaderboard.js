@@ -1,8 +1,9 @@
-import { roster, weeks } from './games.js?v=21';
-import { slug, tally } from './scoring.js?v=21';
-import { circle, el, escapeToClose } from './ui.js?v=21';
-import { guard } from './session.js?v=21';
-import { avatar, enabled, playerButton } from './players.js?v=21';
+import { roster, weeks } from './games.js?v=22';
+import { slug, tally } from './scoring.js?v=22';
+import { circle, el, escapeToClose } from './ui.js?v=22';
+import { countUp } from './countup.js?v=22';
+import { guard } from './session.js?v=22';
+import { avatar, enabled, playerButton } from './players.js?v=22';
 
 const STATS = [
   { key: 'wins', most: 'Most games won', short: 'Games won' },
@@ -11,6 +12,7 @@ const STATS = [
   { key: 'pins', most: 'Most pins', short: 'Pins' },
 ];
 const top = (list, key) => Math.max(0, ...list.map((p) => p[key]));
+let counters = []; // numbers on show, for the count-up
 const joined = new Intl.ListFormat('en', { type: 'conjunction' });
 
 // The season titles. Ties share the title.
@@ -19,9 +21,11 @@ function leaders(list) {
     const best = top(list, key);
     const holders = best ? list.filter((p) => p[key] === best).map((p) => p.name) : [];
     const faces = el('div', { className: 'faces' }, ...(enabled ? holders.map(avatar) : []));
+    const count = el('div', { className: 'count' }, best.toLocaleString('en'));
+    counters.push({ node: count, to: best, time: 1900, wait: 0 });
     return el('div', { className: 'leader' },
       el('h2', {}, most),
-      el('div', { className: 'count' }, best.toLocaleString('en')),
+      count,
       faces,
       el('p', {}, holders.length ? joined.format(holders) : 'Nobody yet'));
   }));
@@ -33,15 +37,16 @@ function table(list, caption) {
   const sorted = [...list].sort((a, b) => order.reduce((d, k) => d || b[k] - a[k], 0) || a.name.localeCompare(b.name));
   const head = el('tr', {}, el('th', { scope: 'col' }, 'Player'), ...STATS.map(({ key, short }) => {
     const button = el('button', { type: 'button', className: 'sort' }, short);
-    button.addEventListener('click', () => { sortBy = key; show(); board.querySelector(`[aria-sort="descending"] .sort`).focus(); });
+    button.addEventListener('click', () => { sortBy = key; show(false); board.querySelector(`[aria-sort="descending"] .sort`).focus(); });
     const th = el('th', { scope: 'col' }, button);
     if (key === sortBy) th.setAttribute('aria-sort', 'descending');
     return th;
   }));
   const rows = sorted.map((p) => el('tr', { className: STATS.some((s) => p[s.key]) ? '' : 'out' },
     el('th', { scope: 'row' }, enabled ? playerButton(p.name) : p.name),
-    ...STATS.map(({ key }) => {
+    ...STATS.map(({ key }, i) => {
       const n = el('span', {}, p[key].toLocaleString('en'));
+      counters.push({ node: n, to: p[key], time: 1300, wait: i * 90 });
       if (p[key] && p[key] === top(list, key)) n.append(circle(), el('span', { className: 'sr' }, ' leader'));
       return el('td', {}, n);
     })));
@@ -60,12 +65,14 @@ const views = seasons.flatMap((season) => {
   ];
 });
 
-function show() {
+function show(count = true) {
+  counters = [];
   // Opens on the latest season
   const view = views.find((v) => `#${v.id}` === location.hash) ?? views.findLast((v) => v.season);
   const list = tally(view.weeks, enabled && view.season ? roster : []);
   document.getElementById('week').textContent = view.title;
   board.replaceChildren(...(view.season ? [leaders(list)] : []), table(list, `Leaderboard, ${view.title}`));
+  countUp(count ? counters : []); // re-sorting only reorders
   for (const a of tabs.children) {
     if (a.hash === `#${view.id}`) a.setAttribute('aria-current', 'true');
     else a.removeAttribute('aria-current');
@@ -81,6 +88,6 @@ for (const v of views) {
   });
   tabs.append(a);
 }
-window.addEventListener('hashchange', show);
+window.addEventListener('hashchange', () => show());
 if (guard()) show();
 escapeToClose();

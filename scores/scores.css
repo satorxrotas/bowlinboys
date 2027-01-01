@@ -101,6 +101,9 @@ h3 { margin: 0; font-weight: 400; }
 .faces .avatar { width: 60px; height: 60px; font-size: 29px; }
 .faces .avatar + .avatar { margin-left: -12px; box-shadow: 0 0 0 3px var(--card); }
 .tally td { font-size: 25px; }
+.counting { white-space: nowrap; }
+.tally .ring { transition: opacity 0.35s, transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.counting .ring { opacity: 0; transform: scale(1.35); }
 .tally :is(th, td):not(:first-child) { width: 18%; }
 .sort { padding: 6px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: inherit; font: inherit; cursor: pointer; }
 [aria-sort] .sort { color: #fff; border-color: #fff; }
