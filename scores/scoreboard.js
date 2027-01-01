@@ -1,8 +1,8 @@
-import { roster, weeks } from './games.js?v=20';
-import { scoreLine, slug, standings } from './scoring.js?v=20';
-import { circle, el, escapeToClose } from './ui.js?v=20';
-import { guard } from './session.js?v=20';
-import { avatar, enabled, playerButton } from './players.js?v=20';
+import { roster, weeks } from './games.js?v=21';
+import { scoreLine, slug, standings } from './scoring.js?v=21';
+import { circle, el, escapeToClose } from './ui.js?v=21';
+import { guard } from './session.js?v=21';
+import { avatar, enabled, playerButton } from './players.js?v=21';
 
 const spoken = { X: 'strike', '/': 'spare', '-': 'miss' };
 
