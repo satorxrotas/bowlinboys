@@ -1,5 +1,7 @@
 // After signing in on an iPhone: how to put the site on the Home Screen.
 // Shown once per device, and never when already opened from the Home Screen icon.
+import { slideOpen, slideClose } from './slide.js?v=20';
+
 const KEEP = 'bowlinboys-homescreen';
 const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 2.5l4 4M8.5 10H6v11h12V10h-2.5"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
@@ -31,13 +33,13 @@ export function homeScreen() {
     <p>The first time you open it from there, enter your player code again.</p>
     <button type="button" class="done">Done</button>`;
   document.body.append(box);
-  box.showModal();
+  slideOpen(box);
   return new Promise((resolve) => {
     box.addEventListener('close', () => {
       try { localStorage.setItem(KEEP, '1'); } catch {}
       box.remove();
       resolve();
     });
-    for (const b of box.querySelectorAll('.close, .done')) b.addEventListener('click', () => box.close());
+    for (const b of box.querySelectorAll('.close, .done')) b.addEventListener('click', () => slideClose(box));
   });
 }

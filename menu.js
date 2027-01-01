@@ -1,10 +1,11 @@
 // Home page menu, behind the hamburger: Scores > Season > Week, Leaderboard, Players.
 // Built from scores/games.js, so new weeks appear by themselves.
-import { weeks } from './scores/games.js?v=19';
-import { MEMBERS } from './scores/config.js?v=19';
-import { api, session } from './scores/session.js?v=19';
-import { unread } from './scores/unread.js?v=19';
-import { slug } from './scores/scoring.js?v=19';
+import { weeks } from './scores/games.js?v=20';
+import { MEMBERS } from './scores/config.js?v=20';
+import { api, session } from './scores/session.js?v=20';
+import { unread } from './scores/unread.js?v=20';
+import { slideOpen, slideClose } from './slide.js?v=20';
+import { slug } from './scores/scoring.js?v=20';
 
 const menu = document.getElementById('menu');
 let made = 0;
@@ -121,16 +122,16 @@ function openBox(title, src) {
   frame.src = src;
   box.setAttribute('aria-label', frame.title);
   box.append(frame);
-  box.showModal();
+  slideOpen(box);
   history.pushState({ box: true }, ''); // so the phone's Back button closes the lightbox
 }
 box.addEventListener('close', () => {
   box.querySelector('iframe')?.remove();
   if (history.state?.box) history.back();
 });
-window.addEventListener('popstate', () => { if (box.open) box.close(); });
-box.querySelector('.close').addEventListener('click', () => box.close());
-box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+window.addEventListener('popstate', () => { if (box.open) slideClose(box); });
+box.querySelector('.close').addEventListener('click', () => slideClose(box));
+box.addEventListener('click', (e) => { if (e.target === box) slideClose(box); });
 window.addEventListener('message', (e) => { // Escape pressed inside the page it shows
-  if (e.origin === location.origin && e.data === 'close-scores') box.close();
+  if (e.origin === location.origin && e.data === 'close-scores') slideClose(box);
 });

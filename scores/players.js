@@ -1,6 +1,7 @@
 // Profile photos: shows them beside names, and lets a player change their own.
-import { API, MEMBERS } from './config.js?v=19';
-import { api, me, session } from './session.js?v=19';
+import { API, MEMBERS } from './config.js?v=20';
+import { slideOpen, slideClose } from '../slide.js?v=20';
+import { api, me, session } from './session.js?v=20';
 
 const SIZE = 384;
 export const enabled = !!API;
@@ -182,9 +183,9 @@ export function openProfile(name) {
     status('Photo removed.');
     document.dispatchEvent(new Event('photochange'));
   }));
-  $('.close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-  dialog.showModal();
+  $('.close').addEventListener('click', () => slideClose(dialog));
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) slideClose(dialog); });
+  slideOpen(dialog);
   if (!MEMBERS) return $('#player-code').focus();
   // Signed in: your own profile opens ready to edit, everyone else's is just their photo
   $('.unlock').hidden = true;
