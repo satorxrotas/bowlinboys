@@ -1,8 +1,8 @@
 // Notifications: the switch in the menu, and a one-time invitation in the Home Screen app.
 // The Google script sends them (see "Notifications" in google/Code.gs); sw.js shows them.
-import { api, session } from './scores/session.js?v=26';
-import { homeScreen } from './homescreen.js?v=26';
-import { slideOpen, slideClose } from './slide.js?v=26';
+import { api, session } from './scores/session.js?v=27';
+import { homeScreen } from './homescreen.js?v=27';
+import { slideOpen, slideClose } from './slide.js?v=27';
 
 const WANT = 'bowlinboys-push';        // the player this device gets notifications for
 const ASKED = 'bowlinboys-push-asked'; // invitation already shown
@@ -21,7 +21,7 @@ const draw = () => {
   item.lastChild.textContent = on ? 'On' : 'Off';
 };
 
-// The menu item. Stays hidden until the Google script is ready for it.
+// The menu item. If something is in the way, tapping it says what.
 export function pushItem() {
   item = document.createElement('button');
   item.type = 'button';
@@ -30,7 +30,9 @@ export function pushItem() {
   item.setAttribute('role', 'switch');
   item.append('Notifications', document.createElement('span'));
   item.addEventListener('click', () => {
-    if (!able) return homeScreen(true); // iPhone, in the browser: only works from the Home Screen icon
+    if (!able && !app) return homeScreen(true); // iPhone, in the browser: only works from the Home Screen icon
+    if (!able) return note({ title: 'Update your iPhone', text: 'Notifications need iOS 16.4 or newer. Open Settings, then General, then Software Update.', button: 'OK' });
+    if (!worker || !key) return retry();
     if (on) return turnOff();
     return turnOn();
   });
@@ -38,23 +40,36 @@ export function pushItem() {
   return item;
 }
 
+let problem = ''; // why it can't be turned on yet, in words for the player
 async function ready() {
-  if (!session() || (!able && !(iphone && !app))) return;
-  try { ({ key } = await api('push-key')); } catch { return; }
-  if (!key) return;
-  if (!able) return draw();
+  if (!session() || (!able && !iphone)) return; // a browser that has no notifications
+  draw();
+  if (!able) return;
   try {
+    problem = '';
+    ({ key } = await api('push-key'));
     await navigator.serviceWorker.register('sw.js');
-    worker = await navigator.serviceWorker.ready;
+    worker = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => { setTimeout(() => no(new Error('The phone took too long to get ready. Close the app, open it again and retry.')), 10000); })]);
     const sub = await worker.pushManager.getSubscription();
     on = !!sub && Notification.permission === 'granted' && !!kept(WANT);
     if (on) { // keeps the script up to date, including when another player signs in on this device
       await api('push-on', { sub });
       keep(WANT, session().player);
     }
-  } catch (err) { console.warn(err); if (!worker) return; }
+  } catch (err) { console.warn(err); problem = err.message || String(err); }
   draw();
-  if (app && !on && Notification.permission === 'default' && !kept(ASKED)) setTimeout(invite, 3500);
+  if (app && !problem && !on && Notification.permission === 'default' && !kept(ASKED)) setTimeout(() => invite(), 2500);
+}
+// Coming back to an app that was left open: try again if it wasn't ready
+document.addEventListener('visibilitychange', () => { if (!document.hidden && problem && !item?.disabled) ready(); });
+
+// The switch was tapped before everything was ready: try once more, then say what is wrong
+async function retry() {
+  item.disabled = true;
+  await ready();
+  item.disabled = false;
+  if (problem) return note({ title: 'Notifications aren\'t ready', text: problem, button: 'OK' });
+  if (!on) invite(true);
 }
 
 // Apple only shows its "Allow" question if this runs straight from the tap, so nothing waits before subscribe
@@ -90,8 +105,8 @@ async function turnOff() {
   draw();
 }
 
-function invite() {
-  if (document.querySelector('dialog[open]') || document.hidden) return; // busy: ask next time
+function invite(tapped = false) {
+  if (!tapped && (kept(ASKED) || document.querySelector('dialog[open]') || document.hidden)) return; // busy: ask next time
   keep(ASKED, '1');
   note({
     title: 'Turn on notifications?', text: 'Get a heads-up when someone posts on the message board. You can turn it off in the menu any time.',
