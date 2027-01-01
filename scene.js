@@ -10,14 +10,21 @@ const ROUGHNESS = 0.05;     // 0 = mirror, 0.3 = satin
 const START_ANGLE = Math.PI - 0.45; // begins just before facing the viewer
 const FADE_UP = 2.4;        // seconds for the lights to come up
 
-// Studio lights reflected in the chrome: angle, height, width, tall, colour, brightness
-const PANELS = [
-  { a: 0.0, y: 2, w: 5.0, h: 13, c: 0xffffff, i: 5 },   // key softbox
-  { a: 1.15, y: 0, w: 0.9, h: 18, c: 0xcfe2ff, i: 11 }, // cool strip
-  { a: 2.3, y: 3, w: 3.2, h: 9, c: 0xffffff, i: 3.5 },
-  { a: 3.35, y: 0, w: 0.8, h: 18, c: 0xffffff, i: 12 }, // hard strip
-  { a: 4.2, y: -1, w: 2.4, h: 12, c: 0xbfd6ff, i: 3.5 },
-  { a: 5.3, y: 1, w: 1.0, h: 16, c: 0xffeede, i: 9 },   // warm strip
+const SHADOW = 1.5;         // how dark the folds and hollows go (0 = off)
+
+// The room the chrome mirrors, as bands around the figure: centre angle, half-width, edge softness,
+// brightness. 0 is pure black; anything over 1 burns to white. Big areas and hard edges read as metal;
+// lots of thin lines on black read as glass.
+const ROOM = 0.07;
+const BANDS = [
+  { a: 0.0, w: 0.62, s: 0.05, i: 3.2 },   // main white wall
+  { a: 0.98, w: 0.27, s: 0.04, i: 0.0 },  // black flag beside it
+  { a: 1.55, w: 0.2, s: 0.03, i: 1.5 },
+  { a: 2.3, w: 0.42, s: 0.05, i: 0.0 },   // black
+  { a: 3.15, w: 0.4, s: 0.05, i: 2.6 },   // second white wall
+  { a: 3.78, w: 0.2, s: 0.03, i: 0.0 },
+  { a: 4.3, w: 0.13, s: 0.02, i: 4.5 },   // hard strip
+  { a: 5.05, w: 0.42, s: 0.05, i: 0.0 },  // black
 ];
 // Lights that orbit the figure and throw moving glints: height, offset, speed multiplier
 const ORBITERS = [
@@ -30,36 +37,33 @@ const ORBITERS = [
 function buildEnvironment(renderer) {
   const studio = new THREE.Scene();
 
-  // Classic chrome backdrop: soft grey sky, dark band under the horizon, dim floor bounce.
+  // Classic chrome: bright above a hard, slightly rolling horizon, black just below it, dim floor.
   // Only seen in reflections; the page itself stays black.
-  const dome = new THREE.SphereGeometry(40, 64, 64);
-  const pos = dome.attributes.position;
-  const col = new Float32Array(pos.count * 3);
-  for (let i = 0; i < pos.count; i++) {
-    const h = pos.getY(i) / 40;
-    const sky = h > 0 ? 0.95 * (1 - h) ** 2.2 + 0.04 : 0;
-    const floor = h <= 0 ? 0.004 + 0.16 * Math.min(-h * 1.2, 1) ** 2 : 0;
-    // broad light and dark sides, so the turning lights sweep the whole figure
-    const side = 0.62 + 0.38 * Math.sin(Math.atan2(pos.getX(i), pos.getZ(i)) * 2 + 0.6);
-    col.fill((sky + floor) * side, i * 3, i * 3 + 3);
-  }
-  dome.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  studio.add(new THREE.Mesh(dome, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-
-  const panel = (w, h, c, i) => new THREE.Mesh(
-    new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide }),
-  );
-  for (const p of PANELS) {
-    const m = panel(p.w, p.h, p.c, p.i);
-    m.position.set(Math.sin(p.a) * 12, p.y, Math.cos(p.a) * 12);
-    m.lookAt(0, p.y, 0);
-    studio.add(m);
-  }
-  const top = panel(9, 3, 0xffffff, 4);
-  top.position.set(0, 13, 0);
-  top.lookAt(0, 0, 0);
-  studio.add(top);
+  const room = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms: { bands: { value: BANDS.map((b) => new THREE.Vector4(b.a, b.w, b.s, b.i)) } },
+    vertexShader: 'varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `
+      varying vec3 d;
+      uniform vec4 bands[${BANDS.length}];
+      void main() {
+        vec3 n = normalize(d);
+        float a = atan(n.x, n.z);
+        float wall = ${ROOM.toFixed(3)};
+        for (int i = 0; i < ${BANDS.length}; i++) {
+          float off = abs(mod(a - bands[i].x + 3.14159265, 6.2831853) - 3.14159265);
+          wall = mix(wall, bands[i].w, 1.0 - smoothstep(bands[i].y - bands[i].z, bands[i].y + bands[i].z, off));
+        }
+        float h = n.y - 0.07 * sin(a * 2.0 + 0.7) - 0.04 * sin(a * 3.0 + 2.0);
+        float up = smoothstep(0.0, 1.0, h);
+        // walls fade into a dark ceiling with one large soft light straight above
+        float sky = mix(wall, 0.05, smoothstep(0.25, 0.75, h)) + 2.4 * smoothstep(0.86, 0.93, n.y);
+        float ground = 0.14 * smoothstep(0.35, 0.95, -h) + 0.3 * wall * smoothstep(0.1, 0.45, -h) * (1.0 - smoothstep(0.45, 0.8, -h));
+        float c = mix(ground, sky, smoothstep(-0.012, 0.012, h));
+        gl_FragColor = vec4(c * mix(vec3(0.93, 0.97, 1.06), vec3(1.0), clamp(c, 0.0, 1.0)), 1.0); // cool in the greys
+      }`,
+  });
+  studio.add(new THREE.Mesh(new THREE.SphereGeometry(40, 64, 64), room));
 
   const cube = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType });
   new THREE.CubeCamera(0.1, 100, cube).update(renderer, studio);
@@ -83,7 +87,12 @@ export async function createScene(canvas, modelBuffer) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const { scene: model } = await loader.parseAsync(modelBuffer, '');
 
-  const chrome = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, metalness: 1, roughness: ROUGHNESS });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: ROUGHNESS, vertexColors: true });
+  // The model carries how sheltered each spot is (tools/bake-shade.mjs); deepen it by SHADOW
+  chrome.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',
+      `diffuseColor.rgb *= pow(vColor.rgb, vec3(${SHADOW.toFixed(2)}));`);
+  };
   model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model, true);
   const base = new THREE.Box3();
