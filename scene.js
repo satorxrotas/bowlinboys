@@ -76,8 +76,8 @@ function buildEnvironment(renderer) {
 }
 
 export async function createScene(canvas, modelBuffer) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setClearColor(0x000000, 1);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x000000, 0); // see-through, so anything behind the figure shows (the page is black)
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   const scene = new THREE.Scene();

@@ -80,6 +80,7 @@ export function fireworks(canvas, { every = 700, sparks = 60 } = {}) {
     frame = launching || rockets.length || bits.length ? requestAnimationFrame(tick) : 0;
   }
   return {
+    size,
     start() {
       if (launching) return;
       size();
@@ -90,7 +91,7 @@ export function fireworks(canvas, { every = 700, sparks = 60 } = {}) {
     },
     finish() { launching = false; }, // lets what's in the air burn out
     still() { // one frozen moment, for people who turned motion off
-      size();
+      size(); bits = []; glows = [];
       for (const [x, y, c] of [[0.2, 0.4, 0], [0.8, 0.36, 2], [0.52, 0.3, 1]]) burst({ x: x * w, y: y * h, colour: COLOURS[c] });
       for (let i = 0; i < 22; i++) paint(0.016);
     },
