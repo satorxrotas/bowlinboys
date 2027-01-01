@@ -1,11 +1,13 @@
 // Home page menu, behind the hamburger: Scores > Season > Week, Leaderboard, Players.
 // Built from scores/games.js, so new weeks appear by themselves.
-import { weeks } from './scores/games.js?v=25';
-import { MEMBERS } from './scores/config.js?v=25';
-import { api, session } from './scores/session.js?v=25';
-import { unread } from './scores/unread.js?v=25';
-import { slideOpen, slideClose } from './slide.js?v=25';
-import { slug } from './scores/scoring.js?v=25';
+import { weeks } from './scores/games.js?v=26';
+import { MEMBERS } from './scores/config.js?v=26';
+import { api, session } from './scores/session.js?v=26';
+import { unread } from './scores/unread.js?v=26';
+import { slideOpen, slideClose } from './slide.js?v=26';
+import { badge } from './badge.js?v=26';
+import { pushItem } from './push.js?v=26';
+import { slug } from './scores/scoring.js?v=26';
 
 const menu = document.getElementById('menu');
 let made = 0;
@@ -33,7 +35,7 @@ function branch(label, items) {
   });
   return [button, fold];
 }
-const collapse = () => menu.querySelectorAll('button').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+const collapse = () => menu.querySelectorAll('[aria-expanded]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
 
 // A link that opens in the lightbox, or as a normal page in a new tab
 function boxLink(label, title, page, hash = '') {
@@ -70,6 +72,7 @@ panel.append(
   boxLink('Leaderboard', 'Leaderboard', 'leaderboard'),
   boxLink('Players', 'Players', 'players'),
 );
+if (MEMBERS) panel.append(pushItem());
 menu.append(burger, panel);
 
 document.addEventListener('pointerdown', (e) => {
@@ -98,21 +101,30 @@ if (MEMBERS) { // the button at the bottom opens the message board
   bubble.hidden = true;
   button.append(bubble);
   let messages = [];
+  let loaded = false;
   const count = () => {
     const n = session() ? unread(messages) : 0;
     bubble.textContent = n > 99 ? '99+' : n;
     bubble.hidden = !n;
+    if (loaded) badge(n);
     button.setAttribute('aria-label', n ? `Message Board, ${n} new` : 'Message Board');
   };
   const look = async () => {
     if (!session() || document.hidden || box.open) return;
-    try { ({ messages } = await api('board')); count(); } catch {} // offline: try again next time
+    try { ({ messages } = await api('board')); loaded = true; count(); } catch {} // offline: try again next time
   };
   document.addEventListener('entered', look);
   document.addEventListener('visibilitychange', look);
   window.addEventListener('storage', count); // the open board marks messages as seen
   box.addEventListener('close', () => { count(); look(); });
   setInterval(look, 30000);
+
+  // From a notification: straight to the board
+  const jump = () => { if (session() && !box.open) button.click(); };
+  navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data === 'open-board') jump(); });
+  if (new URLSearchParams(location.search).get('open') === 'board') {
+    document.addEventListener('entered', () => { history.replaceState(null, '', location.pathname); setTimeout(jump, 1200); });
+  }
 }
 
 function openBox(title, src) {

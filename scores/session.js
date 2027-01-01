@@ -1,6 +1,6 @@
 // Who is signed in on this device, and talking to the Google script.
 // The browser keeps a pass from the script, never the player's code.
-import { API, MEMBERS } from './config.js?v=25';
+import { API, MEMBERS } from './config.js?v=26';
 
 const KEEP = 'bowlinboys-player';
 export function session() {
@@ -31,6 +31,11 @@ export async function signIn(code) {
   return player;
 }
 export function signOut() {
+  // Stop this device's notifications for the player who is leaving; the next one to sign in takes them over
+  const token = session()?.token;
+  navigator.serviceWorker?.getRegistration(new URL('../', import.meta.url)).then((r) => r?.pushManager?.getSubscription()).then((sub) => {
+    if (sub && token) fetch(API, { method: 'POST', keepalive: true, body: JSON.stringify({ action: 'push-off', token, endpoint: sub.endpoint }) }).catch(() => {});
+  }).catch(() => {});
   store(null);
   try { localStorage.removeItem('bowlinboys-photos'); } catch {}
   window.top.location.href = new URL('../', import.meta.url); // back to the front door

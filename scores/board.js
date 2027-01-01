@@ -1,9 +1,10 @@
-import { MEDALS } from './scoring.js?v=25';
-import { el, escapeToClose } from './ui.js?v=25';
-import { avatar, loadPhotos } from './players.js?v=25';
-import { api, guard, me } from './session.js?v=25';
-import { firstShow, newYearLine } from './newyear.js?v=25';
-import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=25';
+import { MEDALS } from './scoring.js?v=26';
+import { el, escapeToClose } from './ui.js?v=26';
+import { avatar, loadPhotos } from './players.js?v=26';
+import { badge } from '../badge.js?v=26';
+import { api, guard, me } from './session.js?v=26';
+import { firstShow, newYearLine } from './newyear.js?v=26';
+import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=26';
 
 // Stickers everyone has. Sent as a message holding just the emoji, so the Google script needs no change.
 const FREE = [{ emoji: '🎳', name: 'Bowling' }];
@@ -43,6 +44,7 @@ function draw(latest) {
   if (!document.hidden) markSeen(latest);
   const key = messages.map((m) => m.id).join();
   if (key === shown && log.children.length) return;
+  if (!document.hidden) badge(0);
   const atEnd = !shown || log.scrollHeight - log.scrollTop - log.clientHeight < 80;
   // Someone changed their photo while the board was open
   const news = messages.filter((m) => m.event === 'photo').pop()?.id;

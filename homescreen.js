@@ -1,6 +1,6 @@
 // After signing in on an iPhone: how to put the site on the Home Screen.
 // Shown once per device, and never when already opened from the Home Screen icon.
-import { slideOpen, slideClose } from './slide.js?v=25';
+import { slideOpen, slideClose } from './slide.js?v=26';
 
 const KEEP = 'bowlinboys-homescreen';
 const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 2.5l4 4M8.5 10H6v11h12V10h-2.5"/></svg>';
@@ -11,12 +11,13 @@ const FIRST = {
   chrome: `Tap <b>Share</b> ${SHARE} at the top right, in the address bar`,
 };
 
-export function homeScreen() {
+// asked: opened from the menu's Notifications switch, so show it even if seen before
+export function homeScreen(asked = false) {
   const ua = navigator.userAgent;
   const opened = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   let seen = false;
   try { seen = !!localStorage.getItem(KEEP); } catch {}
-  if (!/iPhone/.test(ua) || opened || seen) return Promise.resolve();
+  if (!/iPhone/.test(ua) || opened || (seen && !asked)) return Promise.resolve();
 
   const box = document.createElement('dialog');
   box.className = 'homescreen';
@@ -30,7 +31,7 @@ export function homeScreen() {
       <li><div>Scroll down and tap <b>Add to Home Screen</b> ${PLUS}</div></li>
       <li><div>Tap <b>Add</b></div></li>
     </ol>
-    <p>The first time you open it from there, enter your player code again.</p>
+    <p>${asked ? 'Notifications only work from the Home Screen icon. Open it from there, enter your player code, and turn them on in the menu.' : 'The first time you open it from there, enter your player code again.'}</p>
     <button type="button" class="done">Done</button>`;
   document.body.append(box);
   slideOpen(box);
