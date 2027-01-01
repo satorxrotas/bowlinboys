@@ -1,14 +1,14 @@
-import { roster, weeks } from './games.js?v=27';
-import { MEDALS, medals, standings } from './scoring.js?v=27';
-import { el, escapeToClose } from './ui.js?v=27';
-import { avatar, hasPhoto, openProfile } from './players.js?v=27';
-import { MEMBERS } from './config.js?v=27';
-import { guard, me, signOut } from './session.js?v=27';
+import { roster, weeks } from './games.js?v=28';
+import { MEDALS, medals, standings } from './scoring.js?v=28';
+import { el, escapeToClose } from './ui.js?v=28';
+import { avatar, everyone, hasPhoto, openProfile } from './players.js?v=28';
+import { MEMBERS } from './config.js?v=28';
+import { guard, me, signOut } from './session.js?v=28';
 
 const list = document.getElementById('players');
 const won = medals(weeks);
 // Everyone who has bowled, most games first, then anyone still waiting for a first game
-const people = standings(weeks.flatMap((w) => w.games), roster).sort((a, b) => b.played - a.played || a.name.localeCompare(b.name));
+const league = () => standings(weeks.flatMap((w) => w.games), everyone(roster)).sort((a, b) => b.played - a.played || a.name.localeCompare(b.name));
 
 function row(p) {
   const bowled = p.scores.filter(Boolean).length;
@@ -28,6 +28,7 @@ function row(p) {
   return item;
 }
 function show() {
+  const people = league();
   document.getElementById('week').textContent = `${people.filter((p) => p.scores.some(Boolean)).length} have bowled`;
   list.replaceChildren(el('ul', { className: 'people' }, ...people.map(row)));
   if (!me()) return;
@@ -37,4 +38,5 @@ function show() {
 }
 if (guard()) show();
 document.addEventListener('photochange', show);
+document.addEventListener('newplayers', () => { if (me()) show(); });
 escapeToClose();

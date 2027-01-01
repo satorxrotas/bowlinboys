@@ -1,23 +1,28 @@
-// Bowlin' Boys sign-in, profile photos, message board and notifications.
-// Runs in your Google account and keeps everything in your Drive folder.
+// Bowlin' Boys sign-in, profile photos, message board, notifications and birthdays.
+// Runs in your Google account and keeps everything in your Drive.
+//
+// Players, birthdays and codes live in a private Google Sheet called "Bowlin' Boys players".
+// To add someone, type their name and birthday in the next empty row. Their code appears by itself.
+// Nothing in this script needs changing for that.
 
-// 1. Paste the link to your Drive folder between the quotes:
+// 1. Paste the link to your Drive folder between the quotes. Leave it empty if "setup" has run before.
 const FOLDER_LINK = '';
 
-// 2. Everyone who gets a code. To add a player, add a line, then run "setup" again.
-//    Leave a code empty ('') to have one made up. Capitals, spaces and dashes don't matter.
-//    Never put real codes in the public GitHub copy of this file.
-const PLAYERS = {
-  Joe: '',
-  Coop: '',
-  Matt: '',
-  Max: '',
-  Sadie: '',
-  Bill: '',
-};
+// 2. Only used to fill in the sheet the first time.
+const FIRST_PLAYERS = [
+  ['Joe', ''],
+  ['Coop', ''],
+  ['Matt', ''],
+  ['Max', ''],
+  ['Sadie', ''],
+  ['Bill', ''],
+];
 
-// 3. Choose "setup" in the toolbar and press Run. The codes appear in the log below.
+// 3. Choose "setup" in the toolbar and press Run.
 
+const ZONE = 'America/Chicago'; // whose midnight counts for birthdays
+const HEADS_UP_HOUR = 10;       // "one week" and "tomorrow" alerts go out from 10 in the morning
+const MAX_BANNER = 2 * 1024 * 1024; // bytes
 const MAX_IMAGE = 300 * 1024; // bytes
 const MAX_TEXT = 500;         // letters in one message
 const KEEP_MESSAGES = 1000;   // older messages drop off the end
@@ -29,18 +34,22 @@ function setup() {
   folder_();
   const props = PropertiesService.getScriptProperties();
   if (FOLDER_LINK) props.setProperty('folder', FOLDER_LINK); // so later versions of this script don't need it again
-  names_().forEach((name) => {
-    const key = 'code-' + id_(name);
-    if (PLAYERS[name]) props.setProperty(key, PLAYERS[name]);
-    else if (!props.getProperty(key)) props.setProperty(key, name.toUpperCase() + Math.floor(100 + Math.random() * 900));
-    console.log(name + ': ' + props.getProperty(key));
-  });
+  const book = book_(true);
+  locked_(sync_);
+  console.log('Players: ' + names_().join(', '));
+  console.log('Your players sheet (keep it private): ' + book.getUrl());
+  ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('playersChanged').forSpreadsheet(book).onChange().create();
+  ScriptApp.newTrigger('everyFiveMinutes').timeBased().everyMinutes(5).create();
+  locked_(newScores_);
+  const next = nextBirthday_();
+  console.log(next ? 'Birthdays: ready. Next is ' + next + '.' : 'Birthdays: none in the sheet yet.');
   pushCheck_();
 }
 
 // Nothing private here: photos and messages need a signed-in player
 function doGet() {
-  return reply_({ version: 3 });
+  return reply_({ version: 4 });
 }
 
 function doPost(e) {
@@ -51,9 +60,14 @@ function doPost(e) {
     const name = whoIs_(ask);
     if (!name) return reply_({ error: 'Please sign in again.', signin: true });
     if (ask.action === 'me') return reply_({ player: name });
-    if (ask.action === 'photos') return reply_({ photos: photos_() });
+    if (ask.action === 'photos') return reply_({ photos: photos_(), players: names_() });
     if (ask.action === 'board') return reply_({ messages: messages_().slice(-200) });
-    if (ask.action === 'save') return reply_(locked_(() => save_(name, ask.image)));
+    if (ask.action === 'save') {
+      const saved = locked_(() => save_(name, ask.image));
+      if (saved.message) tell_(saved.message);
+      return reply_(saved);
+    }
+    if (ask.action === 'banner') return reply_({ image: banner_(String(ask.who || '')) });
     if (ask.action === 'remove') return reply_(locked_(() => { clear_(name); return { ok: true }; }));
     if (ask.action === 'post') {
       const posted = locked_(() => post_(name, ask));
@@ -128,7 +142,7 @@ function save_(name, image) {
   folder_().createFile(Utilities.newBlob(bytes, 'image/jpeg', fileName_(name)));
   // Tell the board, but only once if someone tries a few photos in a row
   const last = messages_().filter((m) => m.event === 'photo' && m.by === name).pop();
-  if (!last || Date.now() - last.at > 10 * 60 * 1000) add_({ by: name, event: 'photo' });
+  if (!last || Date.now() - last.at > 10 * 60 * 1000) return { ok: true, message: add_({ by: name, event: 'photo' }) };
   return { ok: true };
 }
 
@@ -171,6 +185,182 @@ function boardFile_(create) {
   return create ? folder_().createFile(title, '[]', 'application/json') : null;
 }
 
+// ---- Players ----
+// The sheet is read when it changes and remembered as the "players" property, so signing in stays fast.
+let league;
+function league_() {
+  if (!league) {
+    const props = PropertiesService.getScriptProperties();
+    const saved = props.getProperty('players');
+    league = saved ? JSON.parse(saved) : FIRST_PLAYERS.map((p) => ({ name: p[0], code: props.getProperty('code-' + id_(p[0])) || '' }));
+  }
+  return league;
+}
+function names_() { return league_().map((p) => p.name); }
+function code_(name) { return (league_().find((p) => p.name === name) || {}).code; }
+
+function book_(create) {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('book');
+  if (id) {
+    try { if (!DriveApp.getFileById(id).isTrashed()) return SpreadsheetApp.openById(id); } catch (err) { console.error(err); }
+  }
+  if (!create) return null;
+  const known = league_();
+  const birthdays = {};
+  FIRST_PLAYERS.forEach((p) => { birthdays[p[0]] = p[1]; });
+  const book = SpreadsheetApp.create("Bowlin' Boys players"); // lands in My Drive, where only you can see it
+  const sheet = book.getSheets()[0];
+  const rows = known.map((p) => [p.name, p.month ? MONTHS[p.month - 1] + ' ' + p.day : birthdays[p.name] || '', p.code, '', '']);
+  sheet.getRange(1, 1, 500, 5).setNumberFormat('@'); // plain text, so "May 25" stays as typed
+  sheet.getRange(1, 1, rows.length + 1, 5).setValues([['Name', 'Birthday', 'Code', 'Status', 'Birthday banner']].concat(rows));
+  sheet.getRange(1, 1, 1, 5).setFontWeight('bold');
+  sheet.setFrozenRows(1);
+  sheet.setColumnWidths(1, 3, 130);
+  sheet.setColumnWidths(4, 2, 340);
+  props.setProperty('book', book.getId());
+  return book;
+}
+function playersChanged() { locked_(sync_); }
+
+// Reads the sheet, makes up missing codes, and writes back how each row came out
+function sync_() {
+  const book = book_(false);
+  if (!book) return;
+  const sheet = book.getSheets()[0];
+  const rows = sheet.getDataRange().getDisplayValues().slice(1);
+  const found = [];
+  const banners = bannerFiles_();
+  const typed = rows.map((r) => plain_(r[2])).filter(Boolean);
+  rows.forEach((row, i) => {
+    const name = String(row[0]).trim();
+    const write = (column, text) => { if (String(row[column - 1] || '') !== text) sheet.getRange(i + 2, column).setValue(text); };
+    if (!name) { write(4, ''); write(5, ''); return; }
+    const stop = (why) => { write(4, why); write(5, ''); };
+    if (!/[a-z0-9]/i.test(name) || name.length > 30) return stop("Can't use this name. Keep it to letters and numbers, 30 at most.");
+    if (found.some((p) => id_(p.name) === id_(name))) return stop('This name is already in the list. Add an initial, like "' + name + ' B".');
+    let code = String(row[2]).trim();
+    if (!code) {
+      do { code = plain_(name).slice(0, 12) + Math.floor(100 + Math.random() * 900); } while (typed.indexOf(code) >= 0);
+      typed.push(code);
+      write(3, code);
+    }
+    if (plain_(code).length < 4) return stop('That code is too short. Clear it to get a new one.');
+    if (found.some((p) => plain_(p.code) === plain_(code))) return stop('Someone else has this code. Clear it to get a new one.');
+    const born = birthday_(row[1]);
+    found.push(Object.assign({ name: name, code: code }, born || {}));
+    write(4, born ? 'Ready. Birthday ' + MONTHS[born.month - 1] + ' ' + born.day : String(row[1]).trim() ? "Can sign in, but the birthday isn't clear. Write it like May 25" : 'Ready. No birthday yet');
+    const file = banners.find((f) => bannerFor_(f, name));
+    write(5, !file ? 'Uses profile pic. For a banner, add a photo called "' + name + ' birthday" to the Drive folder'
+      : goodBanner_(file) ? 'Ready: ' + file.getName() : 'Needs to be a JPEG or PNG under 2 MB: ' + file.getName());
+  });
+  if (!found.length) return; // an emptied sheet doesn't lock everyone out
+  PropertiesService.getScriptProperties().setProperty('players', JSON.stringify(found));
+  league = found;
+}
+
+// ---- Birthdays ----
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// "May 25", "25 May", "5/25", with or without a year
+function birthday_(typed) {
+  const text = String(typed || '').trim().toLowerCase();
+  const at = (word) => MONTHS.findIndex((m) => m.slice(0, 3).toLowerCase() === word.slice(0, 3)) + 1;
+  let m = text.match(/^([a-z]{3,})\.?\s*(\d{1,2})(?!\d)/), month = 0, day = 0;
+  if (m) { month = at(m[1]); day = Number(m[2]); }
+  else if ((m = text.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?([a-z]{3,})/))) { month = at(m[2]); day = Number(m[1]); }
+  else if ((m = text.match(/^(\d{1,2})[\/.-](\d{1,2})(?!\d)/))) { month = Number(m[1]); day = Number(m[2]); }
+  const real = month >= 1 && month <= 12 && day >= 1 && day <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  return real ? { month: month, day: day } : null;
+}
+function now_() {
+  const n = Utilities.formatDate(new Date(), ZONE, 'yyyy-M-d-H').split('-').map(Number);
+  return { year: n[0], month: n[1], day: n[2], hour: n[3] };
+}
+// Whose birthday is so many days from now? February 29 is kept on the 28th in other years.
+function birthdaysIn_(days, now) {
+  const on = new Date(Date.UTC(now.year, now.month - 1, now.day + days));
+  const month = on.getUTCMonth() + 1, day = on.getUTCDate(), year = on.getUTCFullYear();
+  const leap = new Date(Date.UTC(year, 1, 29)).getUTCMonth() === 1;
+  return league_().filter((p) => p.month === month && (p.day === day || (month === 2 && day === 28 && p.day === 29 && !leap)))
+    .map((p) => ({ name: p.name, date: MONTHS[month - 1] + ' ' + day, key: year + ':' + id_(p.name) + ':' + days }));
+}
+function nextBirthday_() {
+  const now = now_();
+  for (let d = 0; d < 366; d++) {
+    const who = birthdaysIn_(d, now);
+    if (who.length) return who.map((w) => w.name).join(' and ') + ' on ' + who[0].date;
+  }
+  return '';
+}
+function everyFiveMinutes() {
+  const news = locked_(() => birthdays_().concat(hourly_()));
+  news.forEach((n) => { try { push_(livePhones_().filter(n.to), n.say); } catch (err) { console.error(err); } });
+}
+// Works out what is due, notes it as done, and posts the banner. Each one goes out once.
+function birthdays_() {
+  const props = PropertiesService.getScriptProperties();
+  const now = now_();
+  const done = JSON.parse(props.getProperty('birthdays-done') || '[]');
+  const due = [];
+  [0, 1, 7].forEach((days) => {
+    if (days && now.hour < HEADS_UP_HOUR) return;
+    birthdaysIn_(days, now).forEach((b) => { if (done.indexOf(b.key) < 0) { done.push(b.key); due.push({ days: days, name: b.name, date: b.date }); } });
+  });
+  if (!due.length) return [];
+  props.setProperty('birthdays-done', JSON.stringify(done.slice(-60)));
+  const news = [];
+  due.forEach((b) => {
+    const others = (p) => p.name !== b.name;
+    if (b.days) {
+      news.push({ to: others, say: { title: '🎂 ' + b.name + "'s birthday", body: (b.days === 1 ? 'Tomorrow, ' : 'One week from today, ') + b.date + '.' } });
+      return;
+    }
+    add_({ by: '', event: 'birthday', who: b.name });
+    news.push({ to: others, say: { title: "🎂 It's " + b.name + "'s birthday!", body: 'Say happy birthday on the message board.', count: 1 } });
+    news.push({ to: (p) => p.name === b.name, say: { title: '🎂 Happy birthday, ' + b.name + '!', body: "The boys have something for you on the message board.", count: 1 } });
+  });
+  return news;
+}
+// Birthday banners: a photo in the Drive folder called "Coop birthday" (or "Coop birthday 2027", and so on)
+function bannerFiles_() {
+  const files = folder_().getFiles();
+  const list = [];
+  while (files.hasNext()) { const f = files.next(); if (/birthday/i.test(f.getName())) list.push(f); }
+  return list;
+}
+function bannerFor_(file, name) { return id_(file.getName()).indexOf(id_(name) + '-birthday') === 0; }
+function goodBanner_(file) { return /^image\/(jpeg|png)$/.test(file.getMimeType()) && file.getSize() <= MAX_BANNER; }
+function banner_(name) {
+  if (names_().indexOf(name) < 0) return '';
+  const file = bannerFiles_().find((f) => bannerFor_(f, name) && goodBanner_(f));
+  return file ? 'data:' + file.getMimeType() + ';base64,' + Utilities.base64Encode(file.getBlob().getBytes()) : '';
+}
+
+// ---- New scores ----
+function hourly_() {
+  const cache = CacheService.getScriptCache();
+  if (cache.get('hourly')) return [];
+  cache.put('hourly', '1', 55 * 60);
+  try { return newScores_(); } catch (err) { console.error(err); return []; } // the site couldn't be reached: next hour
+}
+// Looks at the site's own list of weeks. A week that wasn't there before goes on the board.
+function newScores_() {
+  const page = UrlFetchApp.fetch(SITE + 'scores/games.js?' + Date.now(), { muteHttpExceptions: true });
+  if (page.getResponseCode() !== 200) return [];
+  const weeks = [];
+  page.getContentText().replace(/season:\s*(\d+),\s*week:\s*'([^']{1,8})'/g, (all, season, week) => { weeks.push('Week ' + week + ', Season ' + season); return all; });
+  const props = PropertiesService.getScriptProperties();
+  const before = props.getProperty('weeks');
+  if (!weeks.length) return [];
+  props.setProperty('weeks', JSON.stringify(weeks));
+  if (!before) return []; // first look
+  const known = JSON.parse(before);
+  return weeks.filter((w) => known.indexOf(w) < 0).map((w) => {
+    add_({ by: '', event: 'scores', text: w });
+    return { to: () => true, say: { title: '🎳 New scores are up', body: w + '. See where you landed.', count: 1 } };
+  });
+}
+
 // ---- Notifications ----
 // Web push straight to Apple, Google, Mozilla or Microsoft, with no outside service. Each phone that turns
 // notifications on is kept as a "phone-..." script property. Apple and the others only accept messages that are
@@ -204,11 +394,13 @@ function phones_() {
   const all = PropertiesService.getScriptProperties().getProperties();
   return Object.keys(all).filter((k) => k.indexOf('phone-') === 0).map((k) => JSON.parse(all[k]));
 }
+// Phones whose player is still signed in
+function livePhones_() { return phones_().filter((p) => whoIs_({ token: p.pass }) === p.name); }
 // A new message: tell everyone except the person who wrote it. A problem here never stops the message.
 function tell_(message) {
   try {
-    const others = phones_().filter((p) => p.name !== message.by && whoIs_({ token: p.pass }) === p.name);
-    push_(others, { title: message.by, body: message.sticker ? 'sent ' + message.sticker : message.text.slice(0, 300), count: 1 });
+    const body = message.event === 'photo' ? 'added a profile pic' : message.sticker ? 'sent ' + message.sticker : message.text.slice(0, 300);
+    push_(livePhones_().filter((p) => p.name !== message.by), { title: message.by, body: body, count: 1 });
   } catch (err) { console.error(err); }
 }
 // Sends to each phone and returns the answers (201 means accepted). Phones that are gone are forgotten.
@@ -449,7 +641,6 @@ function locked_(job) {
   lock.waitLock(20000);
   try { return job(); } finally { lock.releaseLock(); }
 }
-function code_(name) { return PropertiesService.getScriptProperties().getProperty('code-' + id_(name)); }
 // Old photos go to the Drive trash, so they can be recovered for 30 days
 function clear_(name) {
   const files = folder_().getFilesByName(fileName_(name));
@@ -461,7 +652,6 @@ function folder_() {
   if (!match) throw new Error('Paste your Drive folder link at the top of the script first.');
   return DriveApp.getFolderById(match[1]);
 }
-function names_() { return Object.keys(PLAYERS); }
 function plain_(code) { return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 function fileName_(name) { return name + ' - Bowlin Boys profile photo.jpg'; }
 function id_(name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }

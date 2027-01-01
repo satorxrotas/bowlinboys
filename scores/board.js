@@ -1,10 +1,11 @@
-import { MEDALS } from './scoring.js?v=27';
-import { el, escapeToClose } from './ui.js?v=27';
-import { avatar, loadPhotos } from './players.js?v=27';
-import { badge } from '../badge.js?v=27';
-import { api, guard, me } from './session.js?v=27';
-import { firstShow, newYearLine } from './newyear.js?v=27';
-import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=27';
+import { MEDALS } from './scoring.js?v=28';
+import { el, escapeToClose } from './ui.js?v=28';
+import { avatar, loadPhotos } from './players.js?v=28';
+import { badge } from '../badge.js?v=28';
+import { api, guard, me } from './session.js?v=28';
+import { birthdayLine, firstBirthday } from './birthday.js?v=28';
+import { firstShow, newYearLine } from './newyear.js?v=28';
+import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=28';
 
 // Stickers everyone has. Sent as a message holding just the emoji, so the Google script needs no change.
 const FREE = [{ emoji: '🎳', name: 'Bowling' }];
@@ -21,6 +22,8 @@ function line(m) {
   const at = new Date(m.at);
   const time = el('time', { dateTime: at.toISOString() }, clock.format(at));
   if (m.event === 'newyear') return newYearLine(time);
+  if (m.event === 'birthday') return birthdayLine(m, time);
+  if (m.event === 'scores') return el('li', { className: 'event' }, el('p', {}, `🎳 New scores are up: ${m.text}`), time);
   if (m.event === 'photo') {
     return el('li', { className: 'event' }, avatar(m.by), el('p', {}, `${m.by} added a profile pic`), time);
   }
@@ -62,6 +65,7 @@ function draw(latest) {
   log.replaceChildren(...(items.length ? items : [el('li', { className: 'empty' }, 'No messages yet. Say something first.')]));
   if (atEnd) log.scrollTop = log.scrollHeight;
   if (!greeted && !document.hidden && messages.includes(NEW_YEAR)) { greeted = true; firstShow(); }
+  if (!document.hidden) firstBirthday(messages);
 }
 
 let busy = 0;

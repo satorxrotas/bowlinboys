@@ -1,7 +1,7 @@
 // Which board messages this player hasn't seen yet. Shared by the board and the home page bubble.
-import { weeks } from './games.js?v=27';
-import { MEDALS, medals } from './scoring.js?v=27';
-import { me } from './session.js?v=27';
+import { weeks } from './games.js?v=28';
+import { MEDALS, medals } from './scoring.js?v=28';
+import { me } from './session.js?v=28';
 
 const earned = medals(weeks);
 export const unlocked = (name, i) => !!earned.get(name)?.[i];
@@ -13,10 +13,14 @@ const EARLIER = [{ id: 'matt-photo', at: 1798703393000, by: 'Matt', event: 'phot
 export const PREVIEW = new URLSearchParams(location.search).get('preview') === 'newyear';
 export const NEW_YEAR = { id: 'new-year-2027', at: PREVIEW ? Date.now() : new Date(2027, 0, 1).getTime(), event: 'newyear', by: '', text: 'Happy New Year!' };
 
+// A birthday banner to look at before the day: board/?preview=birthday&who=Coop
+const ask = new URLSearchParams(location.search);
+const SAMPLE = ask.get('preview') === 'birthday' ? [{ id: 'birthday-preview', at: Date.now(), by: '', event: 'birthday', who: (ask.get('who') || 'Coop').slice(0, 30), preview: true }] : [];
+
 // Everything the board shows, oldest first. A sticker only counts if its sender has earned it.
 export function visible(messages) {
   const full = messages.length >= 200; // the oldest ones have dropped off
-  const own = [...EARLIER, NEW_YEAR].filter((m) => m.at <= Date.now() && (!full || m.at > messages[0].at));
+  const own = [...EARLIER, NEW_YEAR, ...SAMPLE].filter((m) => m.at <= Date.now() && (!full || m.at > messages[0].at));
   const all = [...own, ...messages].sort((a, b) => a.at - b.at);
   return all.filter((m) => !m.sticker || unlocked(m.by, MEDALS.findIndex((x) => x.emoji === m.sticker)));
 }

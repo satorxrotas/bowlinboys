@@ -1,8 +1,8 @@
-import { roster, weeks } from './games.js?v=27';
-import { scoreLine, slug, standings } from './scoring.js?v=27';
-import { circle, el, escapeToClose } from './ui.js?v=27';
-import { guard } from './session.js?v=27';
-import { avatar, enabled, playerButton } from './players.js?v=27';
+import { roster, weeks } from './games.js?v=28';
+import { scoreLine, slug, standings } from './scoring.js?v=28';
+import { circle, el, escapeToClose } from './ui.js?v=28';
+import { guard } from './session.js?v=28';
+import { avatar, enabled, everyone, playerButton } from './players.js?v=28';
 
 const spoken = { X: 'strike', '/': 'spare', '-': 'miss' };
 
@@ -86,7 +86,7 @@ const tabs = document.getElementById('weeks');
 
 function show(week) {
   document.getElementById('week').textContent = `Week ${week.week}, Season ${week.season}`;
-  board.replaceChildren(standingsTable(week.games, enabled && week === weeks[weeks.length - 1] ? roster : []), ...week.games.map((g, i) => gameSheet(g, i + 1)));
+  board.replaceChildren(standingsTable(week.games, enabled && week === weeks[weeks.length - 1] ? everyone(roster) : []), ...week.games.map((g, i) => gameSheet(g, i + 1)));
   for (const a of tabs.children) a.toggleAttribute('aria-current', a.hash === `#${slug(week)}`);
 }
 const pick = () => weeks.find((w) => `#${slug(w)}` === location.hash) ?? weeks[weeks.length - 1];

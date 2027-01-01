@@ -1,9 +1,9 @@
-import { roster, weeks } from './games.js?v=27';
-import { slug, tally } from './scoring.js?v=27';
-import { circle, el, escapeToClose } from './ui.js?v=27';
-import { countUp } from './countup.js?v=27';
-import { guard } from './session.js?v=27';
-import { avatar, enabled, playerButton } from './players.js?v=27';
+import { roster, weeks } from './games.js?v=28';
+import { slug, tally } from './scoring.js?v=28';
+import { circle, el, escapeToClose } from './ui.js?v=28';
+import { countUp } from './countup.js?v=28';
+import { guard } from './session.js?v=28';
+import { avatar, enabled, everyone, playerButton } from './players.js?v=28';
 
 const STATS = [
   { key: 'wins', most: 'Most games won', short: 'Games won' },
@@ -69,7 +69,7 @@ function show(count = true) {
   counters = [];
   // Opens on the latest season
   const view = views.find((v) => `#${v.id}` === location.hash) ?? views.findLast((v) => v.season);
-  const list = tally(view.weeks, enabled && view.season ? roster : []);
+  const list = tally(view.weeks, enabled && view.season ? everyone(roster) : []);
   document.getElementById('week').textContent = view.title;
   board.replaceChildren(...(view.season ? [leaders(list)] : []), table(list, `Leaderboard, ${view.title}`));
   countUp(count ? counters : []); // re-sorting only reorders

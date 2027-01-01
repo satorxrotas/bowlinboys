@@ -163,6 +163,26 @@ h3 { margin: 0; font-weight: 400; }
 .nye-show p { padding: 0 20px; font-size: clamp(44px, 13vw, 104px); animation: nye-text 1.1s 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes nye-in { from { opacity: 0; } }
 @keyframes nye-text { from { opacity: 0; transform: scale(0.82); } }
+/* Birthdays */
+.bday { display: block; width: min(100%, 520px); padding: 0; overflow: hidden; border: 1px solid var(--edge); border-radius: 24px; background: radial-gradient(90% 60% at 50% 62%, #241b16, #0a0a0c 75%); color: #fff; cursor: pointer; }
+.bday:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.scene { position: relative; display: grid; justify-items: center; --cake: 188px; }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.face { display: block; margin-top: 22px; }
+#messages .event .face .avatar { display: grid; width: 124px; height: 124px; font-size: 56px; box-shadow: 0 0 0 3px #0a0a0c, 0 0 0 5px #fff; }
+.face.wide { width: 100%; margin: 0; aspect-ratio: 16 / 9; -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
+.face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cake { display: block; height: var(--cake); margin-top: 14px; }
+.wide + .cake { margin-top: -34px; }
+.scene strong { position: relative; margin: 8px 0 22px; padding: 0 14px; font: 400 clamp(27px, 7.6vw, 40px)/1.12 "Marcellus", Georgia, serif; letter-spacing: 0.04em; text-transform: uppercase; text-align: center; }
+.scene strong span { display: block; overflow-wrap: anywhere; }
+.bday-show { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: radial-gradient(80% 50% at 50% 60%, #2a1f18, #070708 78%); pointer-events: none; animation: nye-in 0.5s ease-out; transition: opacity 1.1s; }
+.bday-show.over { opacity: 0; }
+.bday-show .scene { width: 100%; height: 100%; align-content: center; --cake: min(38vh, 62vw, 360px); }
+.bday-show .face { margin-top: 0; animation: nye-text 1s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.bday-show .face .avatar { display: grid; box-shadow: 0 0 0 4px #0a0a0c, 0 0 0 6px #fff; width: min(22vh, 180px); height: min(22vh, 180px); font-size: 80px; }
+.bday-show .face.wide { width: min(100%, 58vh, 760px); }
+.bday-show strong { margin-bottom: 0; font-size: clamp(28px, min(11vw, 8vh), 76px); animation: nye-text 1.1s 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
 #messages :is(.day, .empty) { justify-content: center; font-size: 15px; color: #adadad; }
 #messages .empty { margin-top: 60px; font-size: 18px; }
 #note { min-height: 1.3em; margin: 0 0 8px; font-size: 16px; text-align: center; }

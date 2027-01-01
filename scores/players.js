@@ -1,7 +1,7 @@
 // Profile photos: shows them beside names, and lets a player change their own.
-import { API, MEMBERS } from './config.js?v=27';
-import { slideOpen, slideClose } from '../slide.js?v=27';
-import { api, me, session } from './session.js?v=27';
+import { API, MEMBERS } from './config.js?v=28';
+import { slideOpen, slideClose } from '../slide.js?v=28';
+import { api, me, session } from './session.js?v=28';
 
 const SIZE = 384;
 export const enabled = !!API;
@@ -9,6 +9,12 @@ let photos = {}; // id -> image
 const KEEP = 'bowlinboys-photos'; // last seen photos, so they show at once on the next visit
 try { if (enabled) photos = JSON.parse(localStorage.getItem(KEEP)) ?? {}; } catch {}
 const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify(photos)); } catch {} };
+
+// Everyone with a player code, from the league's private sheet. Falls back to the list in games.js.
+const NAMES = 'bowlinboys-names';
+export function everyone(roster) {
+  try { return JSON.parse(localStorage.getItem(NAMES)) ?? roster; } catch { return roster; }
+}
 
 const idOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -198,6 +204,10 @@ export function loadPhotos() {
   if (!enabled || (MEMBERS && !session())) return;
   (MEMBERS ? api('photos') : fetch(API).then((r) => r.json())).then((d) => {
     if (d.photos) { photos = d.photos; keep(); repaint(); }
+    const names = JSON.stringify(d.players ?? null);
+    let before = null;
+    try { before = localStorage.getItem(NAMES); if (d.players?.length) localStorage.setItem(NAMES, names); } catch {}
+    if (d.players?.length && names !== before) document.dispatchEvent(new Event('newplayers'));
   }).catch(() => {});
 }
 loadPhotos();
