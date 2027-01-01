@@ -6,10 +6,9 @@
 // Everyone in the league, so players who haven't bowled yet can still set up a profile
 export const roster = ['Joe', 'Coop', 'Matt', 'Max', 'Sadie', 'Bill'];
 
-// Weeks that were bowled but whose scores aren't in yet. They show crossed out and can't be opened.
-// Once a week is added to the list below, its crossed-out entry here is ignored.
+// Canceled weeks. They stay on the lists, crossed out, and can't be opened.
 // (Keep "week" first: the Google script announces any "season, week" pair it finds as new scores.)
-export const waiting = [{ week: 'II', season: 1 }];
+export const canceled = [{ week: 'II', season: 1 }];
 
 export const weeks = [
   {

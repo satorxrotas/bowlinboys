@@ -42,9 +42,9 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 var(--margin); }
 #weeks[hidden] { display: none; }
 #weeks a { text-decoration: none; padding: 9px 16px; border-radius: 22px; color: #c9c9ce; transition: background-color 0.2s, color 0.2s; }
 #weeks a[aria-current] { background: #fff; color: #000; }
-#weeks .waiting { padding: 9px 16px; color: #85858c; cursor: default; }
+#weeks .canceled { padding: 9px 16px; color: #85858c; cursor: default; }
 #weeks s { text-decoration-thickness: 1.5px; }
-@media (max-width: 480px) { #weeks { padding-left: 8px; padding-right: 8px; } #weeks :is(a, .waiting) { padding: 9px 12px; } }
+@media (max-width: 480px) { #weeks { padding-left: 8px; padding-right: 8px; } #weeks :is(a, .canceled) { padding: 9px 12px; } }
 #weeks a:focus-visible { outline-offset: 2px; }
 @media (hover: hover) { #weeks a:not([aria-current]):hover { background: var(--fill); color: #fff; } }
 

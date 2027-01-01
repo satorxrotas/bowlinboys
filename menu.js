@@ -1,14 +1,14 @@
 // Home page menu, behind the hamburger: Scores > Season > Week, Leaderboard, Players.
 // Built from scores/games.js, so new weeks appear by themselves.
-import { waiting, weeks } from './scores/games.js?v=29';
-import { MEMBERS } from './scores/config.js?v=29';
-import { api, session } from './scores/session.js?v=29';
-import { unread } from './scores/unread.js?v=29';
-import { slideOpen, slideClose } from './slide.js?v=29';
-import { badge } from './badge.js?v=29';
-import { pushItem } from './push.js?v=29';
-import { crossedOut } from './scores/ui.js?v=29';
-import { calendar, slug } from './scores/scoring.js?v=29';
+import { canceled, weeks } from './scores/games.js?v=30';
+import { MEMBERS } from './scores/config.js?v=30';
+import { api, session } from './scores/session.js?v=30';
+import { unread } from './scores/unread.js?v=30';
+import { slideOpen, slideClose } from './slide.js?v=30';
+import { badge } from './badge.js?v=30';
+import { pushItem } from './push.js?v=30';
+import { crossedOut } from './scores/ui.js?v=30';
+import { calendar, slug } from './scores/scoring.js?v=30';
 
 const menu = document.getElementById('menu');
 let made = 0;
@@ -51,7 +51,7 @@ function boxLink(label, title, page, hash = '') {
   });
   return a;
 }
-const weekLink = (w) => [w.waiting ? crossedOut(w) : boxLink(`Week ${w.week}`, `Scores, Week ${w.week}, Season ${w.season}`, 'scores', `#${slug(w)}`)];
+const weekLink = (w) => [w.canceled ? crossedOut(w) : boxLink(`Week ${w.week}`, `Scores, Week ${w.week}, Season ${w.season}`, 'scores', `#${slug(w)}`)];
 
 const seasons = [...new Set(weeks.map((w) => w.season))];
 const burger = document.createElement('button');
@@ -69,7 +69,7 @@ const panel = document.createElement('div');
 panel.className = 'panel';
 panel.id = 'menu-panel';
 panel.append(
-  ...branch('Scores', seasons.map((s) => branch(`Season ${s}`, calendar(weeks, waiting).filter((w) => w.season === s).map(weekLink)))),
+  ...branch('Scores', seasons.map((s) => branch(`Season ${s}`, calendar(weeks, canceled).filter((w) => w.season === s).map(weekLink)))),
   boxLink('Leaderboard', 'Leaderboard', 'leaderboard'),
   boxLink('Players', 'Players', 'players'),
 );

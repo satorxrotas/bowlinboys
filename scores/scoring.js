@@ -38,14 +38,14 @@ export function scoreLine(line) {
 }
 
 // Address of a week, e.g. s1-week-iii
-// Every week in order, with the ones still waiting for scores marked
+// Every week in order, with the canceled ones marked
 const number = (roman) => [...roman].reduce((n, c, i, all) => {
   const v = { I: 1, V: 5, X: 10, L: 50 };
   return n + (v[c] < v[all[i + 1]] ? -v[c] : v[c]);
 }, 0);
-export const calendar = (weeks, waiting) => [
+export const calendar = (weeks, canceled) => [
   ...weeks,
-  ...waiting.filter((x) => !weeks.some((w) => w.season === x.season && w.week === x.week)).map((x) => ({ ...x, waiting: true })),
+  ...canceled.filter((x) => !weeks.some((w) => w.season === x.season && w.week === x.week)).map((x) => ({ ...x, canceled: true })),
 ].sort((a, b) => a.season - b.season || number(a.week) - number(b.week));
 export const slug = (w) => `s${w.season}-week-${w.week.toLowerCase()}`;
 

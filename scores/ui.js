@@ -6,8 +6,8 @@ export const el = (tag, props = {}, ...kids) => {
   return n;
 };
 
-// A week whose scores aren't in yet: crossed out, and not a link
-export const crossedOut = (w) => el('span', { className: 'waiting' }, el('s', {}, `Week ${w.week}`), el('span', { className: 'sr' }, ', scores not in yet'));
+// A canceled week: crossed out, and not a link
+export const crossedOut = (w) => el('span', { className: 'canceled' }, el('s', {}, `Week ${w.week}`), el('span', { className: 'sr' }, ', canceled'));
 
 // The winner's total gets circled by hand, like on the paper sheet
 export const circle = () => {
