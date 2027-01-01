@@ -1,9 +1,9 @@
-import { roster, weeks } from './games.js?v=28';
-import { slug, tally } from './scoring.js?v=28';
-import { circle, el, escapeToClose } from './ui.js?v=28';
-import { countUp } from './countup.js?v=28';
-import { guard } from './session.js?v=28';
-import { avatar, enabled, everyone, playerButton } from './players.js?v=28';
+import { roster, waiting, weeks } from './games.js?v=29';
+import { calendar, slug, tally } from './scoring.js?v=29';
+import { circle, crossedOut, el, escapeToClose } from './ui.js?v=29';
+import { countUp } from './countup.js?v=29';
+import { guard } from './session.js?v=29';
+import { avatar, enabled, everyone, playerButton } from './players.js?v=29';
 
 const STATS = [
   { key: 'wins', most: 'Most games won', short: 'Games won' },
@@ -61,7 +61,7 @@ const views = seasons.flatMap((season) => {
   const own = weeks.filter((w) => w.season === season);
   return [
     { id: `s${season}`, tab: `Season ${season}`, title: `Season ${season}`, weeks: own, season: true },
-    ...own.map((w) => ({ id: slug(w), tab: `Week ${w.week}`, title: `Week ${w.week}, Season ${season}`, weeks: [w] })),
+    ...calendar(weeks, waiting).filter((w) => w.season === season).map((w) => (w.waiting ? { waiting: true, week: w.week } : { id: slug(w), tab: `Week ${w.week}`, title: `Week ${w.week}, Season ${season}`, weeks: [w] })),
   ];
 });
 
@@ -79,6 +79,7 @@ function show(count = true) {
   }
 }
 for (const v of views) {
+  if (v.waiting) { tabs.append(crossedOut(v)); continue; }
   const a = el('a', { href: `#${v.id}` }, v.tab);
   a.addEventListener('click', (e) => { // swap in place, so Back still closes the lightbox
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;

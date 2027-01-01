@@ -1,8 +1,8 @@
-import { roster, weeks } from './games.js?v=28';
-import { scoreLine, slug, standings } from './scoring.js?v=28';
-import { circle, el, escapeToClose } from './ui.js?v=28';
-import { guard } from './session.js?v=28';
-import { avatar, enabled, everyone, playerButton } from './players.js?v=28';
+import { roster, waiting, weeks } from './games.js?v=29';
+import { calendar, scoreLine, slug, standings } from './scoring.js?v=29';
+import { circle, crossedOut, el, escapeToClose } from './ui.js?v=29';
+import { guard } from './session.js?v=29';
+import { avatar, enabled, everyone, playerButton } from './players.js?v=29';
 
 const spoken = { X: 'strike', '/': 'spare', '-': 'miss' };
 
@@ -94,7 +94,7 @@ const pick = () => weeks.find((w) => `#${slug(w)}` === location.hash) ?? weeks[w
 // Week links appear by themselves once there is more than one week
 if (weeks.length > 1) {
   tabs.hidden = false;
-  for (const w of weeks) tabs.append(el('a', { href: `#${slug(w)}` }, `Week ${w.week}`));
+  for (const w of calendar(weeks, waiting)) tabs.append(w.waiting ? crossedOut(w) : el('a', { href: `#${slug(w)}` }, `Week ${w.week}`));
 }
 window.addEventListener('hashchange', () => show(pick()));
 if (guard()) show(pick());
