@@ -128,7 +128,8 @@ h3 { margin: 0; font-weight: 400; }
 
 /* Message board */
 .chatpage { display: flex; flex-direction: column; height: 100dvh; padding-bottom: env(safe-area-inset-bottom, 0px); }
-.chat { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 820px; padding-top: 24px; padding-bottom: 20px; }
+.chatpage header { flex: none; padding-bottom: 16px; border-bottom: 1px solid rgb(255 255 255 / 0.3); } /* messages scroll away under this line */
+.chat { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 820px; padding-top: 0; padding-bottom: 20px; }
 #messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 4px 0 18px; list-style: none; }
 #messages:focus-visible { outline: 1px solid #fff; outline-offset: -1px; }
 #messages li { display: flex; align-items: flex-start; gap: 12px; margin-top: 20px; }
@@ -262,13 +263,13 @@ h3 { margin: 0; font-weight: 400; }
   .people h2 { padding: 0; font-size: 23px; }
   .people p { font-size: 16px; }
   .change { padding: 0 14px; font-size: 16px; }
-  .chat { padding: 10px 12px 12px; }
+  .chat { padding: 0 12px 12px; }
   #compose { grid-template-columns: 1fr auto; }
   #stickers { grid-column: 1 / -1; }
   .tile { width: 52px; height: 46px; }
 }
 @media (max-height: 520px) {
-  .chatpage header { padding-top: 8px; } .chatpage header img { height: 44px; } .chatpage h1 { font-size: 24px; } .chatpage #week { display: none; }
+  .chatpage header { min-height: 66px; padding-top: 4px; padding-bottom: 4px; } .chatpage header img { height: 44px; } .chatpage h1 { font-size: 24px; } .chatpage #week { display: none; }
   .chat { padding-top: 0; padding-bottom: 8px; }
 }
 @media (max-width: 360px) { .people li { flex-wrap: wrap; } .people .change { width: 100%; } .standings .avatar { display: none; } }
