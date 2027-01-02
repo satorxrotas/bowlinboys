@@ -1,6 +1,6 @@
 // Who is signed in on this device, and talking to the Google script.
 // The browser keeps a pass from the script, never the player's code.
-import { API, MEMBERS } from './config.js?v=40';
+import { API, MEMBERS } from './config.js?v=41';
 
 const KEEP = 'bowlinboys-player';
 export function session() {

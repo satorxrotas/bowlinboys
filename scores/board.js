@@ -1,15 +1,15 @@
-import { MEDALS, shortName } from './scoring.js?v=40';
-import { el, escapeToClose } from './ui.js?v=40';
-import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=40';
-import { celebrate, firstTime, joinClub } from './turkey.js?v=40';
-import { avatar, loadPhotos } from './players.js?v=40';
-import { badge } from '../badge.js?v=40';
-import { api, guard, me } from './session.js?v=40';
-import { birthdayLine, firstBirthday } from './birthday.js?v=40';
-import { hundred } from './gold.js?v=40';
-import { bringToLife, launch, refuse } from './sticker.js?v=40';
-import { firstHoliday, holidayLine } from './banner.js?v=40';
-import { markSeen, unlocked, visible } from './unread.js?v=40';
+import { MEDALS, shortName } from './scoring.js?v=41';
+import { el, escapeToClose } from './ui.js?v=41';
+import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=41';
+import { celebrate, firstTime, joinClub } from './turkey.js?v=41';
+import { avatar, loadPhotos } from './players.js?v=41';
+import { badge } from '../badge.js?v=41';
+import { api, guard, me } from './session.js?v=41';
+import { birthdayLine, firstBirthday } from './birthday.js?v=41';
+import { hundred } from './gold.js?v=41';
+import { bringToLife, launch, refuse } from './sticker.js?v=41';
+import { firstHoliday, holidayLine } from './banner.js?v=41';
+import { markSeen, unlocked, visible } from './unread.js?v=41';
 
 const MARKED_SINCE = 1798808525000; // before this, every lone 🎳 counts as a sticker
 const REFRESH = 8000; // how often to look for new messages while the board is open
@@ -169,7 +169,7 @@ function stickers() {
     const b = tile(s, s.prize ? 'locked prize' : 'locked');
     b.title = `Unlocks by ${s.how}`;
     b.setAttribute('aria-label', `${s.name} sticker, locked. Unlocks by ${s.how}.`);
-    b.addEventListener('click', () => say(s.prize ? `The golden 💯 unlocks by ${s.how}.` : `${s.emoji} unlocks by ${s.how}.`));
+    b.addEventListener('click', () => { if (s.prize) refuse(b); say(s.prize ? '200 Club must be earned on the lanes!\nScore 200+ to unlock' : `${s.emoji} unlocks by ${s.how}.`); });
     return b;
   };
   const birds = open.filter((s) => s.emoji === '🦃'), others = open.filter((s) => s.emoji !== '🦃');

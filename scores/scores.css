@@ -197,7 +197,7 @@ h3 { margin: 0; font-weight: 400; }
 .bday-show strong { margin-bottom: 0; font-size: clamp(28px, min(11vw, 8vh), 76px); animation: nye-text 1.1s 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
 #messages :is(.day, .empty) { justify-content: center; font-size: 15px; color: #adadad; }
 #messages .empty { margin-top: 60px; font-size: 18px; }
-#note { min-height: 1.3em; margin: 0 0 8px; font-size: 16px; text-align: center; }
+#note { white-space: pre-line; min-height: 1.3em; margin: 0 0 8px; font-size: 16px; text-align: center; }
 #compose { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 #stickers { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .tile { flex: none; }
@@ -207,14 +207,15 @@ h3 { margin: 0; font-weight: 400; }
 .locked { border: 1px dashed #77777d; background: none; color: rgb(255 255 255 / 0.45); filter: grayscale(1); }
 .mystery { position: relative; color: #fff; overflow: hidden; border: 1px solid rgb(255 206 112 / 0.75); filter: none; background: linear-gradient(140deg, #33260b, #15110a); }
 .mystery span { display: inline-block; filter: grayscale(1) sepia(0.45) brightness(0.95); }
-.mystery::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 38%, rgb(255 226 160 / 0.5) 50%, transparent 62%); transform: translateX(-100%); animation: glint 5s ease-in-out infinite; }
+:is(.mystery, .locked.prize)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 38%, rgb(255 226 160 / 0.5) 50%, transparent 62%); transform: translateX(-100%); animation: glint 5s ease-in-out infinite; }
+.locked.prize::after { animation-delay: 0.3s; }
 @keyframes glint { 0%, 70% { transform: translateX(-100%); } 90%, 100% { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) { .mystery::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :is(.mystery, .locked.prize)::after { animation: none; } }
 .threex { position: absolute; left: 50%; top: -24px; display: flex !important; gap: 4px; margin-left: -37px; pointer-events: none; z-index: 2; filter: none !important; }
 .hundred > span:first-child { display: block; filter: drop-shadow(0 0 8px rgb(255 190 60 / 0.6)); }
 .golden200 b { background: #ffce70 !important; }
-.locked.prize { border: 1px dashed rgb(255 206 112 / 0.75); filter: none; }
-.prize.locked .gold100 { filter: none; opacity: 0.5; }
+.locked.prize { position: relative; overflow: hidden; border: 2px dotted #ffce70; background: linear-gradient(140deg, #33260b, #15110a); filter: none; }
+.prize.locked .gold100 { filter: none; opacity: 0.6; }
 .threex b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #fff; color: #000; font: 400 15px/1 "Marcellus", Georgia, serif; }
 .feather { position: absolute; left: 50%; top: 45%; font-style: normal; line-height: 1; pointer-events: none; z-index: 1; }
 #text { min-width: 0; height: 50px; padding: 0 20px; border: 1px solid var(--field); border-radius: 25px; background: var(--card); color: #fff; font: 19px/1 "Marcellus", Georgia, serif; }
