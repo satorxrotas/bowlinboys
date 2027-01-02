@@ -1,8 +1,8 @@
 // Notifications: the switch in the menu, and a one-time invitation in the Home Screen app.
 // The Google script sends them (see "Notifications" in google/Code.gs); sw.js shows them.
-import { api, session } from './scores/session.js?v=46';
-import { homeScreen } from './homescreen.js?v=46';
-import { slideOpen, slideClose } from './slide.js?v=46';
+import { api, session } from './scores/session.js?v=47';
+import { homeScreen } from './homescreen.js?v=47';
+import { slideOpen, slideClose } from './slide.js?v=47';
 
 const WANT = 'bowlinboys-push';        // the player this device gets notifications for
 const ASKED = 'bowlinboys-push-asked'; // invitation already shown

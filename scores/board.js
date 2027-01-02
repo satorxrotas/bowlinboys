@@ -1,17 +1,17 @@
-import { MEDALS, shortName } from './scoring.js?v=46';
-import { el, escapeToClose } from './ui.js?v=46';
-import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=46';
-import { celebrate, crown, firstTime, joinClub } from './turkey.js?v=46';
-import { honorsOf } from './honors.js?v=46';
-import { avatar, loadPhotos } from './players.js?v=46';
-import { badge } from '../badge.js?v=46';
-import { api, guard, me } from './session.js?v=46';
-import { birthdayLine, firstBirthday } from './birthday.js?v=46';
-import { statue } from './champion.js?v=46';
-import { hundred } from './gold.js?v=46';
-import { bringToLife, launch, refuse } from './sticker.js?v=46';
-import { firstHoliday, holidayLine } from './banner.js?v=46';
-import { markSeen, unlocked, visible } from './unread.js?v=46';
+import { MEDALS, shortName } from './scoring.js?v=47';
+import { el, escapeToClose } from './ui.js?v=47';
+import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=47';
+import { celebrate, crown, firstTime, joinClub } from './turkey.js?v=47';
+import { honorsOf } from './honors.js?v=47';
+import { avatar, loadPhotos } from './players.js?v=47';
+import { badge } from '../badge.js?v=47';
+import { api, guard, me } from './session.js?v=47';
+import { birthdayLine, firstBirthday } from './birthday.js?v=47';
+import { statue } from './champion.js?v=47';
+import { hundred } from './gold.js?v=47';
+import { bringToLife, launch, refuse } from './sticker.js?v=47';
+import { firstHoliday, holidayLine } from './banner.js?v=47';
+import { markSeen, unlocked, visible } from './unread.js?v=47';
 
 const MARKED_SINCE = 1798808525000; // before this, every lone 🎳 counts as a sticker
 const REFRESH = 8000; // how often to look for new messages while the board is open
@@ -54,9 +54,9 @@ function turkeyLine(m, time) {
   // The pic shows the moment as it was: for a champion, n is the season they won
   const titles = champion ? Math.max(honorsOf(m.who).titles.filter((x) => x <= m.n).length, 1) : 0;
   const pic = avatar(m.who, { turkeys: club || champion ? 0 : m.n, clubs: club ? m.n : 0, titles });
-  const says = champion ? `${m.who} wins Season ${m.n}` : club ? (m.n > 1 ? `${m.who}: 200 Club ×${m.n}` : `${m.who} joined the 200 Club`) : `${m.who} unlocked ${gold ? 'gold' : 'something'}`;
+  const says = champion ? `${m.who} has won Season ${m.n}!` : club ? (m.n > 1 ? `${m.who}: 200 Club ×${m.n}` : `${m.who} joined the 200 Club`) : `${m.who} unlocked ${gold ? 'gold' : 'something'}`;
   const play = () => (champion ? crown(pic) : club ? joinClub(pic) : celebrate(pic, m.n));
-  const button = el('button', { type: 'button', className: gold ? 'unlocked gold' : 'unlocked' }, pic, el('strong', {}, says));
+  const button = el('button', { type: 'button', className: gold ? 'unlocked gold' : 'unlocked' }, pic, champion ? el('span', { className: 'words' }, el('strong', {}, says), el('small', {}, 'Date TBD for the presentation of The Spirit of Ecstasy Trophy!')) : el('strong', {}, says));
   button.addEventListener('click', play);
   const item = el('li', { className: 'event newyear' }, button, time);
   const watch = new IntersectionObserver(([e]) => {

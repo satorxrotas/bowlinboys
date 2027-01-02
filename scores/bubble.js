@@ -1,6 +1,6 @@
 // The little window that pops out of a badge when it's tapped, saying what earns it. One at a time;
 // another tap anywhere, or Escape, puts it away.
-import { el } from './ui.js?v=46';
+import { el } from './ui.js?v=47';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let shown = null; // { button, box, dialog }

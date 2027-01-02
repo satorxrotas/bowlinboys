@@ -24,7 +24,7 @@ export function news(all) {
       extra.push({ id: `turkey-${key}-${name}`.toLowerCase(), to: 'all', post: { event: 'turkey', who: name, n: p.turkeys }, say: { title: `🦃 ${name} unlocked something`, body: 'Open the message board to see it.' } });
     }
     const season = p.titles.find((x) => !old.titles.includes(x));
-    if (season) extra.push({ id: `champion-s${season}-${name}`.toLowerCase(), to: 'all', post: { event: 'champion', who: name, n: season }, say: { title: `🏆 ${name} wins Season ${season}!`, body: 'Open the message board to see the new badge. The next week starts a new season.' } });
+    if (season) extra.push({ id: `champion-s${season}-${name}`.toLowerCase(), to: 'all', post: { event: 'champion', who: name, n: season }, say: { title: `🏆 ${name} has won Season ${season}!`, body: 'Date TBD for the presentation of The Spirit of Ecstasy Trophy!' } });
     if (p.clubs > old.clubs) {
       extra.push({ id: `club-${key}-${name}`.toLowerCase(), to: 'all', post: { event: 'club', who: name, n: p.clubs }, say: { title: old.clubs ? `💯 ${name} bowled another 200` : `💯 ${name} joined the 200 Club`, body: p.clubs > 1 ? `That makes ${p.clubs} games of 200 or more.` : 'Open the message board to see it.' } });
     }
