@@ -49,7 +49,7 @@ function setup() {
 
 // Nothing private here: photos and messages need a signed-in player
 function doGet() {
-  return reply_({ version: 6 });
+  return reply_({ version: 7 });
 }
 
 function doPost(e) {
@@ -348,6 +348,9 @@ function banner_(name) {
 // ---- Uploads: score sheets and week photos ----
 // Both are kept in the Drive folder, in "Score sheets" and "Week photos". A week is written like "s1-iv".
 const CAPTAIN = 'Matt';               // hears about new score sheets, and can remove any photo
+// Starts Claude's score check the moment a sheet arrives. Its key is private: it goes in Project Settings >
+// Script Properties under the name "wake-key", never in this file.
+const WAKE_URL = '';
 const MAX_UPLOAD = 4 * 1024 * 1024;   // bytes
 const MAX_THUMB = 60 * 1024;
 const MAX_ALBUM = 150;                // photos per week
@@ -402,12 +405,35 @@ function sheetAdd_(name, ask) {
     add_({ by: name, event: 'sheet', week: week.key });
   });
   const others = { title: name, body: 'sent in the ' + week.short + ' scores 📋', count: 1 };
-  const captain = { title: '📋 ' + week.short + ' scores are in', body: name + ' uploaded the sheet. Ready to be added.', count: 1 };
+  const reading = wake_(week, name);
+  const captain = { title: '📋 ' + week.short + ' scores are in', body: name + (reading ? ' uploaded the sheet. Claude is reading it now and will send you the scores to approve.' : ' uploaded the sheet. Ready to be added.'), count: 1 };
   quietly_(() => {
     push_(livePhones_().filter((p) => p.name !== name && p.name !== CAPTAIN), others);
     push_(livePhones_().filter((p) => p.name === CAPTAIN), captain);
   });
   return { ok: true };
+}
+// Once per week of scores in any 10 minutes, so a few uploads in a row start one check, not several
+function wake_(week, name) {
+  const key = PropertiesService.getScriptProperties().getProperty('wake-key');
+  if (!WAKE_URL || !key) return false;
+  const cache = CacheService.getScriptCache();
+  if (cache.get('woke-' + week.key)) return true;
+  try {
+    const answer = UrlFetchApp.fetch(WAKE_URL, {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + key.trim(), 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01' },
+      payload: JSON.stringify({ text: 'A score sheet was just uploaded for ' + week.name + ' by ' + name + '.' }),
+    });
+    if (answer.getResponseCode() !== 200) { console.error('Score check not started: ' + answer.getResponseCode() + ' ' + answer.getContentText().slice(0, 200)); return false; }
+    cache.put('woke-' + week.key, '1', 600);
+    return true;
+  } catch (err) { console.error(err); return false; }
+}
+// Run this by hand to see whether the score check can be started
+function testScoreCheck() {
+  const ok = wake_({ key: 'test-' + Date.now(), name: 'a connection test (no new sheet)' }, CAPTAIN);
+  console.log(ok ? 'It works: a score check was started. It will find nothing new and stop.' : 'Not connected. Check that wake-key is in Script Properties, then look at the error above.');
 }
 function sheets_() {
   return list_(inside_('Score sheets'), 'sheets.json').items.map((s) => ({ week: s.week, by: s.by, at: s.at }));
