@@ -1,10 +1,10 @@
 // Which message board stickers a player has earned. Once earned, a sticker is theirs for good.
 // Ice Cold is private, so it never gets one.
 // The turkey sits first for everyone, locked, as a teaser: it never says how it's earned. The gold one isn't even hinted at.
-import { STREAKS, TITLES, honorsOf } from './honors.js?v=39';
-import { MEDALS } from './scoring.js?v=39';
-import { photosBy, sheetsBy } from './uploads.js?v=39';
-import { unlocked } from './unread.js?v=39';
+import { STREAKS, TITLES, honorsOf } from './honors.js?v=40';
+import { MEDALS } from './scoring.js?v=40';
+import { photosBy, sheetsBy } from './uploads.js?v=40';
+import { unlocked } from './unread.js?v=40';
 
 const HOW = {
   fire: 'winning 2 games in a row', iron: 'bowling the first 4 weeks of a season without a miss', century: 'bowling 100 or more 3 games in a row',
@@ -28,12 +28,12 @@ export const STICKERS = [
   { emoji: '📸', name: 'Camera', how: 'adding a photo to a week', has: (name) => photosBy(name) > 0 },
 ].map((s) => ({ ...s, text: s.emoji + MARK + (s.gold ? MARK : '') }));
 
-// The turkey, then the earned ones, then what's left to go for. Only the next attendance title is shown.
+// The turkey and the golden 💯 always lead, earned or not. Then the earned ones, then what's left to go for. Only the next attendance title is shown.
 export function stickersFor(name) {
   const open = STICKERS.filter((s) => s.has(name));
-  const shut = STICKERS.filter((s) => !s.has(name) && !s.secret && !s.rare);
+  const shut = STICKERS.filter((s) => !s.has(name) && !s.secret && !s.rare && !s.prize);
   const title = shut.find((s) => s.title);
-  return { tease: STICKERS.find((s) => s.rare && !s.has(name)), open, shut: shut.filter((s) => !s.title || s === title) };
+  return { tease: STICKERS.find((s) => s.rare && !s.has(name)), prize: STICKERS.find((s) => s.prize && !s.has(name)), open, shut: shut.filter((s) => !s.title || s === title) };
 }
 // The sticker a message holds, if it is one. Ice Cold was briefly a sticker, so old ones still show.
 const OLD = { emoji: '🧊', name: 'Ice', text: `🧊${MARK}` };

@@ -1,15 +1,15 @@
-import { MEDALS, shortName } from './scoring.js?v=39';
-import { el, escapeToClose } from './ui.js?v=39';
-import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=39';
-import { celebrate, firstTime, joinClub } from './turkey.js?v=39';
-import { avatar, loadPhotos } from './players.js?v=39';
-import { badge } from '../badge.js?v=39';
-import { api, guard, me } from './session.js?v=39';
-import { birthdayLine, firstBirthday } from './birthday.js?v=39';
-import { hundred } from './gold.js?v=39';
-import { bringToLife, launch, refuse } from './sticker.js?v=39';
-import { firstHoliday, holidayLine } from './banner.js?v=39';
-import { markSeen, unlocked, visible } from './unread.js?v=39';
+import { MEDALS, shortName } from './scoring.js?v=40';
+import { el, escapeToClose } from './ui.js?v=40';
+import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=40';
+import { celebrate, firstTime, joinClub } from './turkey.js?v=40';
+import { avatar, loadPhotos } from './players.js?v=40';
+import { badge } from '../badge.js?v=40';
+import { api, guard, me } from './session.js?v=40';
+import { birthdayLine, firstBirthday } from './birthday.js?v=40';
+import { hundred } from './gold.js?v=40';
+import { bringToLife, launch, refuse } from './sticker.js?v=40';
+import { firstHoliday, holidayLine } from './banner.js?v=40';
+import { markSeen, unlocked, visible } from './unread.js?v=40';
 
 const MARKED_SINCE = 1798808525000; // before this, every lone 🎳 counts as a sticker
 const REFRESH = 8000; // how often to look for new messages while the board is open
@@ -147,7 +147,7 @@ const TEASES = ['🦃 The rarest badge in the league.', '🦃 Nope. This one has
 const face = (s) => (shiny(s) === 'gold100' ? hundred() : el('span', { className: s.gold ? 'goldbird' : '' }, s.emoji));
 const shiny = (s) => (s.gold ? (s.emoji === '💯' ? 'gold100' : 'goldbird') : '');
 function stickers() {
-  const { tease, open, shut } = stickersFor(me());
+  const { tease, prize, open, shut } = stickersFor(me());
   const tile = (s, kind) => el('button', { type: 'button', className: `tile ${kind}` }, face(s));
   const row = $('stickers');
   const at = row.scrollLeft;
@@ -158,19 +158,22 @@ function stickers() {
     let asked = 0;
     mystery.addEventListener('click', () => { refuse(mystery); say(TEASES[asked++ % TEASES.length]); });
   }
-  row.replaceChildren(...(mystery ? [mystery] : []), ...open.map((s) => {
+  const ready = (s) => {
     const b = tile(s, '');
     b.title = s.name;
     b.setAttribute('aria-label', `Send ${s.name} sticker`);
     b.addEventListener('click', () => { if (!busy) launch(b, s.emoji, shiny(s)); post(s.medal ? { sticker: s.emoji } : { text: s.text }); });
     return b;
-  }), ...shut.map((s) => {
+  };
+  const locked = (s) => {
     const b = tile(s, s.prize ? 'locked prize' : 'locked');
     b.title = `Unlocks by ${s.how}`;
     b.setAttribute('aria-label', `${s.name} sticker, locked. Unlocks by ${s.how}.`);
     b.addEventListener('click', () => say(s.prize ? `The golden 💯 unlocks by ${s.how}.` : `${s.emoji} unlocks by ${s.how}.`));
     return b;
-  }));
+  };
+  const birds = open.filter((s) => s.emoji === '🦃'), others = open.filter((s) => s.emoji !== '🦃');
+  row.replaceChildren(...(mystery ? [mystery] : []), ...birds.map(ready), ...(prize ? [locked(prize)] : []), ...others.map(ready), ...shut.map(locked));
   row.scrollLeft = at;
 }
 document.addEventListener('newplayers', () => { if (me()) stickers(); }); // score sheets and photos arrive a moment later
