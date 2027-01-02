@@ -1,11 +1,12 @@
 // A player's trophy shelf: live streaks, how close the next milestones are, and every badge earned
-import { STATS, STREAKS, honorsOf } from './honors.js?v=42';
-import { weeks } from './games.js?v=42';
-import { hundred } from './gold.js?v=42';
-import { MEDALS, medals } from './scoring.js?v=42';
-import { photosBy, sheetsBy } from './uploads.js?v=42';
-import { me } from './session.js?v=42';
-import { el, times } from './ui.js?v=42';
+import { STATS, STREAKS, TITLES, honorsOf } from './honors.js?v=43';
+import { weeks } from './games.js?v=43';
+import { hundred } from './gold.js?v=43';
+import { MEDALS, medals } from './scoring.js?v=43';
+import { toggle } from './bubble.js?v=43';
+import { photosBy, sheetsBy } from './uploads.js?v=43';
+import { me } from './session.js?v=43';
+import { el, times } from './ui.js?v=43';
 
 const won = medals(weeks);
 
@@ -21,25 +22,45 @@ function bar(icon, name, value, { reached, next }) {
 }
 const chip = (s, live) => el('li', { className: live ? `chip live ${s.id}` : 'chip' }, el('span', { className: 'icon' }, s.emoji), el('span', {}, el('b', {}, s.name), el('small', {}, s.says[0].toUpperCase() + s.says.slice(1))), times(s.n));
 
-// Everything a player has ever earned: placings, the highest milestone of each kind, and the best run of each streak
+// What it takes to earn each streak
+const TAKES = {
+  fire: 'Win 2 or more games in a row.', iron: 'Bowl every week of a season, for at least its first 4 weeks.', century: 'Bowl 100 or more, 3 or more games in a row.',
+  clean: 'Make 4 or more strikes or spares in a row.', heating: 'Beat your last score 3 or more games in a row.',
+  weeks: (s) => `Bowl ${TITLES.find(([, name]) => name === s.name)[0] || 3} or more weeks in a row.`,
+};
+const STAT_TAKES = {
+  pins: (n) => `Knock down ${num(n)} pins in all.`, strikes: (n) => `Bowl ${num(n)} strikes in all.`, spares: (n) => `Pick up ${num(n)} spares in all.`,
+  best: (n) => (n === 300 ? 'Bowl a perfect game: 300, all strikes.' : `Bowl a game of ${n} or more.`),
+};
+const often = (n) => `Earned ${n === 1 ? 'once' : n === 2 ? 'twice' : `${num(n)} times`}`;
+
+// Everything a player has ever earned: placings, the highest milestone of each kind, and the best run of each streak.
+// Tap one to see what it takes.
 function earned(name, p) {
-  const tile = (icon, label, n = 1, kind = '') => el('li', { className: kind }, el('span', { className: 'icon' }, icon, times(n)), el('small', {}, label));
-  const tiles = [];
+  const list = el('ul', { className: 'trophies' });
+  const tile = (icon, label, n, how, note, kind = '') => {
+    const b = el('button', { type: 'button', className: kind }, el('span', { className: 'icon' }, icon, times(n)), el('small', {}, label));
+    b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', () => toggle(b, list, [label, how, note]));
+    list.append(el('li', {}, b));
+  };
   const gold = Math.floor(p.turkeys / 5); // only ever mentioned once someone has one
-  if (gold) tiles.push(tile(el('span', { className: 'goldbird' }, '🦃'), 'Gold turkey', gold, 'rare'));
-  if (p.turkeys % 5) tiles.push(tile('🦃', 'Turkey', p.turkeys % 5, 'rare'));
-  if (p.clubs) tiles.push(tile(hundred(), '200 Club', p.clubs, 'rare'));
+  if (gold) tile(el('span', { className: 'goldbird' }, '🦃'), 'Gold turkey', gold, 'Earn 5 turkeys.', `${num(p.turkeys)} turkeys so far`, 'rare');
+  if (p.turkeys % 5) tile('🦃', 'Turkey', p.turkeys % 5, 'Bowl 3 strikes in a row.', gold ? `${5 - (p.turkeys % 5)} more for another gold one` : `${5 - p.turkeys} more for a gold one`, 'rare');
+  if (p.clubs) tile(hundred(), '200 Club', p.clubs, 'Bowl a game of 200 or more.', often(p.clubs), 'rare');
   const places = won.get(name) ?? [];
-  ['Games won', '2nd place', '3rd place'].forEach((label, i) => { if (places[i]) tiles.push(tile(MEDALS[i].emoji, label, places[i])); });
+  [['Games won', 'Win a game: finish with the highest score.'], ['2nd place', 'Finish 2nd in a game.'], ['3rd place', 'Finish 3rd in a game.']]
+    .forEach(([label, how], i) => { if (places[i]) tile(MEDALS[i].emoji, label, places[i], how, often(places[i])); });
   for (const s of STATS) {
-    const { reached } = s.level(p[s.id]);
-    if (reached) tiles.push(tile(ICON[s.id]?.() ?? s.emoji, s.id === 'best' ? (reached === 300 ? 'Perfect game' : `${reached}+ game`) : `${num(reached)} ${s.name.toLowerCase()}`));
+    const { reached, next } = s.level(p[s.id]);
+    if (reached) tile(ICON[s.id]?.() ?? s.emoji, s.id === 'best' ? (reached === 300 ? 'Perfect game' : `${reached}+ game`) : `${num(reached)} ${s.name.toLowerCase()}`, 1, STAT_TAKES[s.id](reached), next ? `Now at ${num(p[s.id])}. Next badge at ${num(next)}` : '');
   }
   const streaks = STREAKS.map((s) => [...p.live, ...p.past].filter((x) => x.id === s.id).sort((x, y) => y.n - x.n)[0]).filter(Boolean);
-  for (const s of streaks) tiles.push(tile(s.emoji, s.name, s.n));
-  if (sheetsBy(name)) tiles.push(tile('📋', 'Scores sent', sheetsBy(name)));
-  if (photosBy(name)) tiles.push(tile('📸', 'Photos', photosBy(name)));
-  return tiles.length ? el('ul', { className: 'trophies' }, ...tiles) : el('p', { className: 'none' }, 'No badges yet. Bowl a game to earn the first one.');
+  for (const s of streaks) tile(s.emoji, s.name, s.n, typeof TAKES[s.id] === 'function' ? TAKES[s.id](s) : TAKES[s.id], `Best so far: ${num(s.n)} in a row`);
+  const sheets = sheetsBy(name), photos = photosBy(name);
+  if (sheets) tile('📋', 'Scores sent', sheets, 'Send in the score sheet for a week.', often(sheets));
+  if (photos) tile('📸', 'Photos', photos, 'Add a photo to a week of bowling.', `${num(photos)} added`);
+  return list.children.length ? list : el('p', { className: 'none' }, 'No badges yet. Bowl a game to earn the first one.');
 }
 
 export function shelf(name) {

@@ -269,9 +269,18 @@ h3 { margin: 0; font-weight: 400; }
 .medal { display: inline-flex; align-items: center; gap: 2px; }
 .medal .times { font-size: 15px; color: #fff; }
 .chip .times { margin-left: auto; font-size: 24px; }
-.trophies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.trophies li { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 84px; padding: 12px 4px 10px; box-sizing: border-box; border-radius: 18px; background: var(--fill); text-align: center; }
-.trophies .rare { background: linear-gradient(140deg, #4a3408, #1c160a); box-shadow: inset 0 0 0 1px rgb(255 206 112 / 0.5); }
+.trophies { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.trophies li { display: grid; }
+.trophies button { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 84px; height: auto; margin: 0; padding: 12px 4px 10px; box-sizing: border-box; border: 0; border-radius: 18px; background: var(--fill); color: #fff; font: inherit; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.15s, background-color 0.2s; }
+.trophies button:active { transform: scale(0.96); }
+.trophies button[aria-expanded="true"] { background: var(--fill-up); box-shadow: inset 0 0 0 1.5px #fff; }
+.trophies button.rare { background: linear-gradient(140deg, #4a3408, #1c160a); box-shadow: inset 0 0 0 1px rgb(255 206 112 / 0.5); }
+.trophies button.rare[aria-expanded="true"] { box-shadow: inset 0 0 0 1.5px #ffce70; }
+.trophies .bubble-tip { position: absolute; z-index: 3; box-sizing: border-box; gap: 4px; width: min(100%, 248px); padding: 13px 16px 12px; border-radius: 18px; background: #fff; color: #000; box-shadow: 0 12px 34px rgb(0 0 0 / 0.65); font-size: 17px; line-height: 1.25; text-align: center; text-wrap: balance; }
+.bubble-tip::after { content: ""; position: absolute; left: var(--point); bottom: -6px; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 3px; background: #fff; transform: rotate(45deg); }
+.bubble-tip.under::after { bottom: auto; top: -6px; }
+.bubble-tip b { font-weight: 400; font-size: 20px; }
+.trophies .bubble-tip small { font-size: 15px; color: #5c5c63; }
 .trophies .key { width: 24px; height: 24px; font-size: 16px; }
 .goldbird { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(-6deg) brightness(1.25) contrast(1.05) drop-shadow(0 0 5px rgb(255 190 60 / 0.9)); }
 .shelf .hush { margin: 10px 0 0; font-size: 15px; color: #b9b9c0; }

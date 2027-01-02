@@ -1,9 +1,9 @@
 // A birthday on the board: a banner with the player's photo and a cake, and a full-window show the first time.
 // The Google script posts it at midnight. To see one early: board/?preview=birthday&who=Coop
-import { api } from './session.js?v=42';
-import { el } from './ui.js?v=42';
-import { cake } from './cake.js?v=42';
-import { avatar } from './players.js?v=42';
+import { api } from './session.js?v=43';
+import { el } from './ui.js?v=43';
+import { cake } from './cake.js?v=43';
+import { avatar } from './players.js?v=43';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const cards = new Map(); // message id -> its place in the list, reused each time the list is redrawn
