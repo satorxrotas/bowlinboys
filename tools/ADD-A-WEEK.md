@@ -18,4 +18,7 @@ in the folder `Score sheets` inside `Bowlin' Boys`, named like:
 4. **Publish.** Run step 2 again with `--add`, look at the scoreboard, leaderboard and players pages, commit, push to `main`.
    Everything else (streaks, milestones, badges, posts, alerts) follows from `scores/games.js` and `scores/news.json`.
 
+A season is 24 games. It closes at the end of the night its 24th game is bowled, whoever is top of the leaderboard wins it,
+and the next week is Week I of the next season. `add-week.mjs` works this out; the champion's badge, post and alert follow.
+
 Never put player codes or birthdays in this repository. It is public.

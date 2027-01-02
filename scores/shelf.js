@@ -1,12 +1,13 @@
 // A player's trophy shelf: live streaks, how close the next milestones are, and every badge earned
-import { STATS, STREAKS, TITLES, honorsOf } from './honors.js?v=44';
-import { weeks } from './games.js?v=44';
-import { hundred } from './gold.js?v=44';
-import { MEDALS, medals } from './scoring.js?v=44';
-import { toggle } from './bubble.js?v=44';
-import { photosBy, sheetsBy } from './uploads.js?v=44';
-import { me } from './session.js?v=44';
-import { el, times } from './ui.js?v=44';
+import { STATS, STREAKS, TITLES, honorsOf } from './honors.js?v=45';
+import { weeks } from './games.js?v=45';
+import { hundred } from './gold.js?v=45';
+import { MEDALS, SEASON_GAMES, medals } from './scoring.js?v=45';
+import { statue } from './champion.js?v=45';
+import { toggle } from './bubble.js?v=45';
+import { photosBy, sheetsBy } from './uploads.js?v=45';
+import { me } from './session.js?v=45';
+import { el, times } from './ui.js?v=45';
 
 const won = medals(weeks);
 
@@ -44,6 +45,8 @@ function earned(name, p) {
     b.addEventListener('click', () => toggle(b, list, [label, how, note]));
     list.append(el('li', {}, b));
   };
+  const seasons = p.titles;
+  if (seasons.length) tile(statue(), 'Season champion', seasons.length, `Win a season: finish top of the leaderboard after ${SEASON_GAMES} games.`, `Won Season ${seasons.join(', ')}`, 'rare');
   const gold = Math.floor(p.turkeys / 5); // only ever mentioned once someone has one
   if (gold) tile(el('span', { className: 'goldbird' }, '🦃'), 'Gold turkey', gold, 'Earn 5 turkeys.', `${num(p.turkeys)} turkeys so far`, 'rare');
   if (p.turkeys % 5) tile('🦃', 'Turkey', p.turkeys % 5, 'Bowl 3 strikes in a row.', gold ? `${5 - (p.turkeys % 5)} more for another gold one` : `${5 - p.turkeys} more for a gold one`, 'rare');

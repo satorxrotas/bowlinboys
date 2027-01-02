@@ -209,6 +209,7 @@ h3 { margin: 0; font-weight: 400; }
 .mystery span { display: inline-block; filter: grayscale(1) sepia(0.45) brightness(0.95); }
 :is(.mystery, .locked.prize)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 38%, rgb(255 226 160 / 0.5) 50%, transparent 62%); transform: translateX(-100%); animation: glint 5s ease-in-out infinite; }
 .locked.prize::after { animation-delay: 0.3s; }
+.locked.prize + .locked.prize::after { animation-delay: 0.6s; }
 @keyframes glint { 0%, 70% { transform: translateX(-100%); } 90%, 100% { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { :is(.mystery, .locked.prize)::after { animation: none; } }
 .threex { position: absolute; left: 50%; top: -24px; display: flex !important; gap: 4px; margin-left: -37px; pointer-events: none; z-index: 2; filter: none !important; }
@@ -257,6 +258,16 @@ h3 { margin: 0; font-weight: 400; }
 .turkeys .times { position: absolute; z-index: 10; right: -0.95em; bottom: calc(-0.5em + var(--i) * var(--step, 0em)); padding: 0.16em 0.34em 0.1em; border-radius: 1em; background: #ffdf9a; color: #000; font-size: max(10px, 0.32em); line-height: 1; white-space: nowrap; }
 .both b { right: -0.36em; bottom: calc(-0.24em + var(--i) * 0.84em); font-size: 0.78em !important; }
 .both .times { --step: max(1.5em, 2.3em); }
+.statue { display: inline-block; width: 0.75em; height: 1.5em; background: url(../assets/champion.webp) center / contain no-repeat; vertical-align: middle; }
+.statue > span { opacity: 0; font-size: 1px; }
+.avatar .statue { position: absolute; z-index: 2; left: -0.34em; bottom: -0.3em; font-weight: 400; background-image: url(../assets/champion-small.webp); filter: drop-shadow(0 1px 2px #000); }
+.avatar > .times.seasons { z-index: 3; left: 0.16em; background: #ffdf9a; }
+.avatar.titled > .times:not(.seasons) { left: 1.25em; bottom: auto; top: -0.62em; }
+.avatar.big .statue { background-image: url(../assets/champion.webp); }
+.tile .statue { height: 1.44em; width: 0.72em; background-image: url(../assets/champion-small.webp); }
+.trophies .statue { width: 0.9em; height: 1.8em; margin: -0.3em 0 -0.2em; background-image: url(../assets/champion-small.webp); }
+.winner > span:first-child { width: 0.75em; height: 1.5em; filter: drop-shadow(0 0 7px rgb(200 214 235 / 0.45)); }
+.prize.locked .statue { opacity: 0.55; filter: grayscale(1); }
 .orbit { position: absolute; left: 50%; top: 50%; font-size: 0.7em; font-weight: 400; line-height: 1; z-index: 3; }
 .flash { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(#fff, #ffce70 45%, transparent 72%); z-index: 2; }
 .avatar .spark { margin: -3px; z-index: 4; }
@@ -284,7 +295,7 @@ h3 { margin: 0; font-weight: 400; }
 .trophies .key { width: 24px; height: 24px; font-size: 16px; }
 .goldbird { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(-6deg) brightness(1.25) contrast(1.05) drop-shadow(0 0 5px rgb(255 190 60 / 0.9)); }
 .shelf .hush { margin: 10px 0 0; font-size: 15px; color: #b9b9c0; }
-.sticker.golden:not(.hundred) > span:first-child { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(-6deg) brightness(1.25) contrast(1.05) drop-shadow(0 0 8px rgb(255 190 60 / 0.8)); }
+.sticker.golden:not(.hundred):not(.winner) > span:first-child { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(-6deg) brightness(1.25) contrast(1.05) drop-shadow(0 0 8px rgb(255 190 60 / 0.8)); }
 .shelf .none { margin: 0; font-size: 17px; color: #b9b9c0; }
 .shelf .trophies .icon { display: flex; align-items: center; gap: 4px; width: auto; }
 .trophies .times { font-size: 21px; }

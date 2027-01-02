@@ -1,9 +1,9 @@
 // The badges a profile pic wears for good, stacked in its corner. Turkeys: every fifth one melts the stack into a gold turkey.
 // The 200 Club: a golden 💯 for each game of 200 or more. From the sixth on, it's one with a count.
 // Someone with both gets one of each with a count, so they never pile up too high.
-import { hundred } from './gold.js?v=44';
-import { sparks } from './sticker.js?v=44';
-import { times } from './ui.js?v=44';
+import { hundred } from './gold.js?v=45';
+import { sparks } from './sticker.js?v=45';
+import { times } from './ui.js?v=45';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const GOLD = ['#ffce70', '#fff3cf', '#ffb02e', '#ffffff'];
@@ -31,9 +31,11 @@ export function stack(turkeys, clubs = 0) {
   return box;
 }
 
-// A golden 💯 spins down like a coin, lands big, then takes its place
-export async function joinClub(pic) {
-  const coin = [...pic.querySelectorAll('.club')].pop();
+// A golden 💯 spins down like a coin, lands big, then takes its place. The season champion's badge does the same.
+export const joinClub = (pic) => drop(pic, '.club');
+export const crown = (pic) => drop(pic, '.statue');
+async function drop(pic, which) {
+  const coin = [...pic.querySelectorAll(which)].pop();
   if (calm.matches || !coin || pic.dataset.busy) return;
   pic.dataset.busy = '1';
   const size = pic.offsetWidth, from = coin.getBoundingClientRect(), to = pic.getBoundingClientRect();

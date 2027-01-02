@@ -49,8 +49,11 @@ export const calendar = (weeks, canceled) => [
 ].sort((a, b) => a.season - b.season || number(a.week) - number(b.week));
 const ROMAN = [[50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
 const roman = (n) => { let text = ''; for (const [v, r] of ROMAN) while (n >= v) { text += r; n -= v; } return text; };
+// A season is over at the end of the night its 24th game is bowled. The next week starts a new one.
+export const SEASON_GAMES = 24;
+export const gamesIn = (weeks, season) => weeks.filter((w) => w.season === season).reduce((n, w) => n + (w.games?.length ?? 0), 0);
 // The week after the last one on the list
-export const nextWeek = (list) => { const last = list[list.length - 1]; return last ? { season: last.season, week: roman(number(last.week) + 1) } : { season: 1, week: 'I' }; };
+export const nextWeek = (list) => { const last = list[list.length - 1]; if (last && gamesIn(list, last.season) >= SEASON_GAMES) return { season: last.season + 1, week: 'I' }; return last ? { season: last.season, week: roman(number(last.week) + 1) } : { season: 1, week: 'I' }; };
 // How a week is written in uploads, e.g. s1-iii
 export const weekKey = (w) => `s${w.season}-${w.week.toLowerCase()}`;
 export const weekName = (w) => `Week ${w.week}, Season ${w.season}`;
@@ -97,6 +100,20 @@ export function tally(weeks, roster = []) {
   }
   roster.forEach(get);
   return [...players.values()];
+}
+
+// The order of the leaderboard: most games won, then strikes, spares and pins
+export const RANK = ['wins', 'strikes', 'spares', 'pins'];
+export const ranked = (list, order = RANK) => [...list].sort((a, b) => order.reduce((d, k) => d || b[k] - a[k], 0) || a.name.localeCompare(b.name));
+// Who finished top of each completed season. A dead heat on everything shares the title.
+export function champions(weeks) {
+  const won = new Map();
+  for (const season of new Set(weeks.map((w) => w.season))) {
+    if (gamesIn(weeks, season) < SEASON_GAMES) continue;
+    const order = ranked(tally(weeks.filter((w) => w.season === season)));
+    for (const p of order) if (RANK.every((k) => p[k] === order[0][k])) won.set(p.name, [...(won.get(p.name) ?? []), season]);
+  }
+  return won;
 }
 
 // How many times each player finished 1st, 2nd and 3rd. Shared scores share the place.

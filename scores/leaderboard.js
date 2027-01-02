@@ -1,9 +1,9 @@
-import { roster, canceled, weeks } from './games.js?v=44';
-import { calendar, slug, tally } from './scoring.js?v=44';
-import { circle, crossedOut, el, escapeToClose } from './ui.js?v=44';
-import { countUp } from './countup.js?v=44';
-import { guard } from './session.js?v=44';
-import { avatar, enabled, everyone, playerButton } from './players.js?v=44';
+import { roster, canceled, weeks } from './games.js?v=45';
+import { RANK, SEASON_GAMES, calendar, champions, gamesIn, ranked, slug, tally } from './scoring.js?v=45';
+import { circle, crossedOut, el, escapeToClose } from './ui.js?v=45';
+import { countUp } from './countup.js?v=45';
+import { guard } from './session.js?v=45';
+import { avatar, enabled, everyone, playerButton } from './players.js?v=45';
 
 const STATS = [
   { key: 'wins', most: 'Most games won', short: 'Games won' },
@@ -20,7 +20,7 @@ function leaders(list) {
   return el('section', { className: 'leaders', ariaLabel: 'Season leaders' }, ...STATS.map(({ key, most }) => {
     const best = top(list, key);
     const holders = best ? list.filter((p) => p[key] === best).map((p) => p.name) : [];
-    const faces = el('div', { className: 'faces' }, ...(enabled ? holders.map(avatar) : []));
+    const faces = el('div', { className: 'faces' }, ...(enabled ? holders.map((name) => avatar(name)) : []));
     const count = el('div', { className: 'count' }, best.toLocaleString('en'));
     counters.push({ node: count, to: best, time: 1900, wait: 0 });
     return el('div', { className: 'leader' },
@@ -33,8 +33,7 @@ function leaders(list) {
 
 let sortBy = 'wins';
 function table(list, caption) {
-  const order = [sortBy, ...STATS.map((s) => s.key)];
-  const sorted = [...list].sort((a, b) => order.reduce((d, k) => d || b[k] - a[k], 0) || a.name.localeCompare(b.name));
+  const sorted = ranked(list, [sortBy, ...RANK]);
   const head = el('tr', {}, el('th', { scope: 'col' }, 'Player'), ...STATS.map(({ key, short }) => {
     const button = el('button', { type: 'button', className: 'sort' }, short);
     button.addEventListener('click', () => { sortBy = key; show(false); board.querySelector(`[aria-sort="descending"] .sort`).focus(); });
@@ -60,26 +59,33 @@ const seasons = [...new Set(weeks.map((w) => w.season))];
 const views = seasons.flatMap((season) => {
   const own = weeks.filter((w) => w.season === season);
   return [
-    { id: `s${season}`, tab: `Season ${season}`, title: `Season ${season}`, weeks: own, season: true },
-    ...calendar(weeks, canceled).filter((w) => w.season === season).map((w) => (w.canceled ? { canceled: true, week: w.week } : { id: slug(w), tab: `Week ${w.week}`, title: `Week ${w.week}, Season ${season}`, weeks: [w] })),
+    { id: `s${season}`, tab: `Season ${season}`, title: `Season ${season}`, weeks: own, season: true, of: season },
+    ...calendar(weeks, canceled).filter((w) => w.season === season).map((w) => (w.canceled ? { canceled: true, week: w.week, of: season } : { id: slug(w), tab: `Week ${w.week}`, title: `Week ${w.week}, Season ${season}`, weeks: [w], of: season })),
   ];
 });
 
+// How far along a season is, or who won it
+function progress(own) {
+  const { season } = own[0], games = gamesIn(own, season);
+  if (games < SEASON_GAMES) return `${games} of ${SEASON_GAMES} games`;
+  return `won by ${joined.format([...champions(own).keys()])}`;
+}
 function show(count = true) {
   counters = [];
   // Opens on the latest season
   const view = views.find((v) => `#${v.id}` === location.hash) ?? views.findLast((v) => v.season);
   const list = tally(view.weeks, enabled && view.season ? everyone(roster) : []);
-  document.getElementById('week').textContent = view.title;
+  document.getElementById('week').textContent = view.season ? `${view.title}, ${progress(view.weeks)}` : view.title;
   board.replaceChildren(...(view.season ? [leaders(list)] : []), table(list, `Leaderboard, ${view.title}`));
   countUp(count ? counters : []); // re-sorting only reorders
   for (const a of tabs.children) {
+    a.hidden = !a.dataset.whole && Number(a.dataset.season) !== view.of; // every season, and the weeks of this one
     if (a.hash === `#${view.id}`) a.setAttribute('aria-current', 'true');
     else a.removeAttribute('aria-current');
   }
 }
 for (const v of views) {
-  if (v.canceled) { tabs.append(crossedOut(v)); continue; }
+  if (v.canceled) { const gone = crossedOut(v); gone.dataset.season = v.of; tabs.append(gone); continue; }
   const a = el('a', { href: `#${v.id}` }, v.tab);
   a.addEventListener('click', (e) => { // swap in place, so Back still closes the lightbox
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -87,6 +93,8 @@ for (const v of views) {
     history.replaceState(history.state, '', a.hash);
     show();
   });
+  a.dataset.season = v.of;
+  a.dataset.whole = v.season ? 'yes' : '';
   tabs.append(a);
 }
 window.addEventListener('hashchange', () => show());

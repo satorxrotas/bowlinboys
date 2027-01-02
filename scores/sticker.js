@@ -1,6 +1,7 @@
 // Stickers come alive: the button launches the emoji, then it lands in the chat with a move of its own.
 // The same emoji typed into a message stays still, in a normal bubble.
-import { hundred } from './gold.js?v=44';
+import { statue } from './champion.js?v=45';
+import { hundred } from './gold.js?v=45';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SPRING = 'cubic-bezier(0.2, 1.5, 0.4, 1)';
 
@@ -109,6 +110,14 @@ MOVES['gold💯'] = { // tossed up like a coin, then slams down
     { transform: 'perspective(500px) translateY(0) rotateY(1440deg) scale(1.55, 1.2)', offset: 0.7 }, { transform: 'perspective(500px) translateY(0) rotateY(1440deg) scale(0.92, 1.06)', offset: 0.82 }, { transform: 'perspective(500px) translateY(0) rotateY(1440deg) scale(1)' }],
   time: 2000, hit: 0.69, sparks: ['#ffce70', '#fff3cf', '#ffb02e', '#ffffff'], flash: '#fff, #ffce70 45%', show: '200',
 };
+MOVES['gold👑'] = { // flies in on its wings, circles once, and plants itself on its base
+  frames: [{ transform: 'perspective(600px) translate(calc(var(--from) * 1.2), -120px) rotate(-38deg) scale(0.4)', opacity: 0, easing: 'ease-out' },
+    { transform: 'perspective(600px) translate(calc(var(--from) * 0.5), -34px) rotate(16deg) scale(0.8)', opacity: 1, offset: 0.2 },
+    { transform: 'perspective(600px) translate(0, -96px) rotate(-8deg) rotateY(180deg) scale(1.1)', offset: 0.42 },
+    { transform: 'perspective(600px) translate(0, -84px) rotate(0) rotateY(360deg) scale(1.15)', offset: 0.58, easing: 'cubic-bezier(0.6, 0, 1, 0.6)' },
+    { transform: 'perspective(600px) translate(0, 0) rotateY(360deg) scale(1.3, 1.06)', offset: 0.72 }, { transform: 'perspective(600px) translate(0, 0) rotateY(360deg) scale(1.1, 1.24)', offset: 0.8 }, { transform: 'perspective(600px) translate(0, 0) rotateY(360deg) scale(1)' }],
+  time: 2400, hit: 0.71, sparks: ['#ffffff', '#c3ccd8', '#ffce70', '#ffffff'], easing: 'ease-in-out', origin: '50% 100%', flash: '#fff, rgb(200 212 230 / 0.8) 45%', show: '1ST',
+};
 const PLAIN = { // everything else pops up
   frames: [{ transform: 'translateY(40px) scale(0.2)', opacity: 0 }, { transform: 'translateY(-16px) scale(1.35)', opacity: 1, offset: 0.4 }, { transform: 'translateY(0) scale(1.1, 0.9)', offset: 0.66 }, { transform: 'scale(0.97, 1.05)', offset: 0.84 }, { transform: 'none' }],
   time: 1000, hit: 0.36, sparks: ['#ffffff', '#c9c9ce', '#ffce70'],
@@ -132,7 +141,7 @@ export function sparks(node, colours, scale = 1) {
 // The turkey's own show: three strikes stamp down one by one as it struts, then it bursts out in feathers
 function stampAbove(node, hit, what) {
   const row = document.createElement('span');
-  row.className = what === '200' ? 'threex golden200' : 'threex';
+  row.className = what !== 'XXX' ? 'threex golden200' : 'threex';
   row.setAttribute('aria-hidden', 'true');
   const gone = [0, 1, 2].map((i) => {
     const x = document.createElement('b');
@@ -200,7 +209,7 @@ export function launch(button, emoji, gold) {
   const copy = document.createElement('span');
   copy.className = gold === 'goldbird' ? 'flying goldbird' : 'flying';
   copy.setAttribute('aria-hidden', 'true');
-  if (gold === 'gold100') copy.append(hundred()); else copy.textContent = emoji;
+  if (gold === 'gold100') copy.append(hundred()); else if (gold === 'statue') copy.append(statue()); else copy.textContent = emoji;
   copy.style.left = `${r.left + r.width / 2}px`;
   copy.style.top = `${r.top + r.height / 2}px`;
   document.body.append(copy);

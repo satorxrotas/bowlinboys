@@ -1,8 +1,8 @@
 // Which board messages this player hasn't seen yet. Shared by the board and the home page bubble.
-import { weeks } from './games.js?v=44';
-import { MEDALS, medals } from './scoring.js?v=44';
-import { banners } from './holidays.js?v=44';
-import { me } from './session.js?v=44';
+import { weeks } from './games.js?v=45';
+import { MEDALS, medals } from './scoring.js?v=45';
+import { banners } from './holidays.js?v=45';
+import { me } from './session.js?v=45';
 
 const earned = medals(weeks);
 export const unlocked = (name, i) => !!earned.get(name)?.[i];
@@ -14,8 +14,8 @@ const EARLIER = [{ id: 'matt-photo', at: 1798703393000, by: 'Matt', event: 'phot
 const ask = new URLSearchParams(location.search);
 const SAMPLE = ask.get('preview') === 'birthday' ? [{ id: 'birthday-preview', at: Date.now(), by: '', event: 'birthday', who: (ask.get('who') || 'Coop').slice(0, 30), preview: true }]
   // The secret badge: board/?preview=turkey&n=3, or n=5 for gold
-  // and the 200 Club: board/?preview=club&n=1
-  : ['turkey', 'club'].includes(ask.get('preview')) ? [{ id: 'turkey-preview', at: Date.now(), by: '', event: ask.get('preview'), who: (ask.get('who') || 'Coop').slice(0, 30), n: Math.min(Math.max(parseInt(ask.get('n'), 10) || 1, 1), 24), preview: true }] : [];
+  // and the 200 Club: board/?preview=club&n=1, and a season won: board/?preview=champion&n=1
+  : ['turkey', 'club', 'champion'].includes(ask.get('preview')) ? [{ id: 'turkey-preview', at: Date.now(), by: '', event: ask.get('preview'), who: (ask.get('who') || 'Coop').slice(0, 30), n: Math.min(Math.max(parseInt(ask.get('n'), 10) || 1, 1), 24), preview: true }] : [];
 
 // Everything the board shows, oldest first. A sticker only counts if its sender has earned it.
 export function visible(messages) {

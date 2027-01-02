@@ -1,9 +1,9 @@
-import { roster, canceled, weeks } from './games.js?v=44';
-import { calendar, scoreLine, slug, standings } from './scoring.js?v=44';
-import { circle, crossedOut, el, escapeToClose } from './ui.js?v=44';
-import { guard } from './session.js?v=44';
-import { album } from './album.js?v=44';
-import { avatar, enabled, everyone, playerButton } from './players.js?v=44';
+import { roster, canceled, weeks } from './games.js?v=45';
+import { calendar, scoreLine, slug, standings } from './scoring.js?v=45';
+import { circle, crossedOut, el, escapeToClose } from './ui.js?v=45';
+import { guard } from './session.js?v=45';
+import { album } from './album.js?v=45';
+import { avatar, enabled, everyone, playerButton } from './players.js?v=45';
 
 const spoken = { X: 'strike', '/': 'spare', '-': 'miss' };
 
@@ -95,14 +95,20 @@ function show(week) {
     week.place ? el('p', { className: 'place' }, el('span', { ariaHidden: 'true' }, '📍 '), el('b', {}, week.place.name), `, ${week.place.city}`) : null,
     el('p', {}, `${week.games.length} ${week.games.length === 1 ? 'game' : 'games'}, ${bowlers} bowlers`, photos ? jump : null));
   board.replaceChildren(facts, standingsTable(week.games, enabled && week === weeks[weeks.length - 1] ? everyone(roster) : []), ...week.games.map((g, i) => gameSheet(g, i + 1)), ...(photos ? [photos] : []));
-  for (const a of tabs.children) a.toggleAttribute('aria-current', a.hash === `#${slug(week)}`);
+  for (const a of tabs.children) {
+    a.toggleAttribute('aria-current', a.hash === `#${slug(week)}`);
+    a.hidden = (Number(a.dataset.season) === week.season) === !!a.dataset.whole; // this season's weeks, and a way to the other seasons
+  }
 }
 const pick = () => weeks.find((w) => `#${slug(w)}` === location.hash) ?? weeks[weeks.length - 1];
 
 // Week links appear by themselves once there is more than one week
 if (weeks.length > 1) {
   tabs.hidden = false;
-  for (const w of calendar(weeks, canceled)) tabs.append(w.canceled ? crossedOut(w) : el('a', { href: `#${slug(w)}` }, `Week ${w.week}`));
+  const add = (node, season, whole = '') => { node.dataset.season = season; node.dataset.whole = whole; tabs.append(node); };
+  const seasons = [...new Set(weeks.map((w) => w.season))];
+  for (const n of seasons) add(el('a', { href: `#${slug(weeks.findLast((w) => w.season === n))}` }, `Season ${n}`), n, 'yes');
+  for (const w of calendar(weeks, canceled)) add(w.canceled ? crossedOut(w) : el('a', { href: `#${slug(w)}` }, `Week ${w.week}`), w.season);
 }
 window.addEventListener('hashchange', () => show(pick()));
 if (guard()) show(pick());

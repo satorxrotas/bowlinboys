@@ -15,7 +15,7 @@ export function news(all) {
   const items = [{ id: `scores-${key}`, post: { event: 'scores', text: `Week ${w.week}, Season ${w.season}` } }];
   const extra = [];
   for (const [name, p] of after) {
-    const old = before.get(name) ?? { record: {}, turkeys: 0, clubs: 0 };
+    const old = before.get(name) ?? { record: {}, turkeys: 0, clubs: 0, titles: [] };
     const stats = STATS.filter((s) => s.level(p[s.id]).reached > s.level(old[s.id] ?? 0).reached).map((s) => s.says(s.level(p[s.id]).reached));
     const streaks = STREAKS.filter((s) => s.id !== 'ice' && s.level(p.now[s.id] ?? 0).reached > s.level(old.now?.[s.id] ?? 0).reached).map((s) => `${p.live.find((l) => l.id === s.id).emoji} ${p.live.find((l) => l.id === s.id).name}`);
     const parts = [stats.length ? `reached ${list(stats)}` : '', streaks.length ? `earned ${list(streaks)}` : ''].filter(Boolean);
@@ -23,6 +23,8 @@ export function news(all) {
     if (p.turkeys > old.turkeys) {
       extra.push({ id: `turkey-${key}-${name}`.toLowerCase(), to: 'all', post: { event: 'turkey', who: name, n: p.turkeys }, say: { title: `🦃 ${name} unlocked something`, body: 'Open the message board to see it.' } });
     }
+    const season = p.titles.find((x) => !old.titles.includes(x));
+    if (season) extra.push({ id: `champion-s${season}-${name}`.toLowerCase(), to: 'all', post: { event: 'champion', who: name, n: season }, say: { title: `🏆 ${name} wins Season ${season}!`, body: 'Open the message board to see the new badge. The next week starts a new season.' } });
     if (p.clubs > old.clubs) {
       extra.push({ id: `club-${key}-${name}`.toLowerCase(), to: 'all', post: { event: 'club', who: name, n: p.clubs }, say: { title: old.clubs ? `💯 ${name} bowled another 200` : `💯 ${name} joined the 200 Club`, body: p.clubs > 1 ? `That makes ${p.clubs} games of 200 or more.` : 'Open the message board to see it.' } });
     }

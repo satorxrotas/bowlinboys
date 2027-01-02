@@ -1,7 +1,7 @@
 // Streaks, milestones and a secret, all worked out from the score sheets in games.js.
 // Levels follow a pattern that never ends, so there is always a next one.
-import { canceled, weeks } from './games.js?v=44';
-import { calendar, scoreLine } from './scoring.js?v=44';
+import { canceled, weeks } from './games.js?v=45';
+import { calendar, champions, scoreLine } from './scoring.js?v=45';
 
 // A few hand-picked levels, then the same step forever
 const ladder = (first, step, top = Infinity) => (value) => {
@@ -90,7 +90,9 @@ export function honors(some = weeks) {
       }
     }
   });
-  for (const p of all.values()) {
+  const titles = champions(nights);
+  for (const [name, p] of all) {
+    p.titles = titles.get(name) ?? []; // the seasons they won
     // Ice Cold is nobody else's business: it stays out of the lists and only shows on your own profile
     const earned = (from) => STREAKS.filter((s) => s.id !== 'ice' && s.level(from[s.id] ?? 0).reached).map((s) => dress(s, from[s.id]));
     p.live = earned(p.now);
@@ -102,4 +104,4 @@ export function honors(some = weeks) {
 }
 
 const today = honors();
-export const honorsOf = (name) => today.get(name) ?? { pins: 0, strikes: 0, spares: 0, best: 0, turkeys: 0, clubs: 0, now: {}, record: {}, live: [], past: [], cold: null };
+export const honorsOf = (name) => today.get(name) ?? { pins: 0, strikes: 0, spares: 0, best: 0, turkeys: 0, clubs: 0, titles: [], now: {}, record: {}, live: [], past: [], cold: null };
