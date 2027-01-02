@@ -49,6 +49,60 @@ MOVES['🧹'] = { // sweeps
   frames: [{ transform: 'translateX(var(--from)) rotate(-30deg)', opacity: 0 }, { transform: 'translateX(20px) rotate(28deg)', opacity: 1, offset: 0.3 }, { transform: 'translateX(-20px) rotate(-28deg)', offset: 0.52 }, { transform: 'translateX(12px) rotate(18deg)', offset: 0.74 }, { transform: 'none' }],
   time: 1400, hit: 0.3, sparks: ['#ffe08a', '#ffffff', '#c9c9ce'], origin: '50% 20%',
 };
+const grow = (x, y = x) => `scale(${x}, ${y})`;
+MOVES['⭐'] = { // spins in and twinkles
+  frames: [{ transform: 'rotate(-540deg) scale(0)', opacity: 0, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }, { transform: 'rotate(0) scale(1.4)', opacity: 1, offset: 0.45 }, { transform: 'scale(0.92)', offset: 0.58 }, { transform: 'scale(1.25) rotate(12deg)', offset: 0.7 }, { transform: 'scale(0.96)', offset: 0.84 }, { transform: 'none' }],
+  time: 1500, hit: 0.4, sparks: ['#ffe08a', '#ffffff', '#ffce70'],
+};
+MOVES['🪨'] = { // drops like one
+  frames: [{ transform: 'translateY(-130px) rotate(-50deg)', opacity: 0, easing: 'cubic-bezier(0.6, 0, 1, 0.7)' }, { transform: `translateY(6px) ${grow(1.3, 0.7)}`, opacity: 1, offset: 0.3 }, { transform: 'translateY(-16px) rotate(8deg)', offset: 0.46, easing: 'ease-in' }, { transform: grow(1.12, 0.88), offset: 0.6 }, { transform: 'rotate(-3deg)', offset: 0.76 }, { transform: 'none' }],
+  time: 1150, hit: 0.3, sparks: ['#8d8d93', '#c9c9ce', '#5f5f66'], origin: '50% 100%',
+};
+MOVES['📈'] = { // climbs in steps, each higher than the last
+  frames: [{ transform: 'translate(-46px, 46px) scale(0.3)', opacity: 0 }, { transform: 'translate(-28px, 18px) scale(0.6)', opacity: 1, offset: 0.16 }, { transform: 'translate(-22px, 26px) scale(0.6)', offset: 0.26 }, { transform: 'translate(-6px, -4px) scale(0.9)', offset: 0.42 }, { transform: 'translate(-2px, 6px) scale(0.9)', offset: 0.52 }, { transform: 'translate(14px, -26px) scale(1.4) rotate(-10deg)', offset: 0.72 }, { transform: 'none' }],
+  time: 1500, hit: 0.7, sparks: ['#2fc96a', '#d9ffe2', '#ffffff'],
+};
+MOVES['📌'] = { // flies in and sticks, still quivering
+  frames: [{ transform: 'translate(90px, -90px) scale(1.8)', opacity: 0, easing: 'ease-in' }, { transform: 'translate(0) scale(0.85)', opacity: 1, offset: 0.22 }, ...[-16, 13, -10, 7, -4].map((x, i) => ({ transform: `rotate(${x}deg)`, offset: 0.34 + i * 0.12 })), { transform: 'none' }],
+  time: 1150, hit: 0.22, sparks: ['#e0262f', '#ffffff', '#ff8a8f'], origin: '25% 90%',
+};
+MOVES['🔒'] = { // rattles, then clicks shut
+  frames: [{ transform: 'translateY(-34px) scale(1.2)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.2)', opacity: 1, offset: 0.2 }, ...[-9, 9, -9, 9].map((x, i) => ({ transform: `translateY(-14px) scale(1.2) rotate(${x}deg)`, offset: 0.27 + i * 0.07 })), { transform: `translateY(2px) ${grow(1.12, 0.84)}`, offset: 0.62 }, { transform: grow(0.97, 1.05), offset: 0.78 }, { transform: 'none' }],
+  time: 1300, hit: 0.62, sparks: ['#ffce70', '#ffffff', '#c9c9ce'],
+};
+MOVES['🏛️'] = { // rises out of the ground
+  frames: [{ transform: 'translateY(34px) scale(1, 0)', opacity: 0 }, ...[2, -2, 2, -2, 2].map((x, i) => ({ transform: `translateX(${x}px) scale(1, ${0.15 + i * 0.2})`, opacity: 1, offset: 0.12 + i * 0.12 })), { transform: grow(1.08, 1.14), offset: 0.76 }, { transform: 'none' }],
+  time: 1600, hit: 0.72, sparks: ['#ffffff', '#d9d2c3', '#a89f8c'], origin: '50% 100%',
+};
+MOVES['🛋️'] = { // flops down and settles in
+  frames: [{ transform: 'translateY(-90px) rotate(-14deg)', opacity: 0, easing: 'ease-in' }, { transform: grow(1.3, 0.62), opacity: 1, offset: 0.28 }, { transform: `translateY(-10px) ${grow(0.92, 1.14)}`, offset: 0.44 }, { transform: grow(1.14, 0.84), offset: 0.6 }, { transform: grow(0.97, 1.05), offset: 0.76 }, { transform: 'none' }],
+  time: 1400, hit: 0.28, sparks: ['#c9c9ce', '#ffffff', '#d98245'], origin: '50% 100%',
+};
+MOVES['🗿'] = { // slides in slowly, and looks at you
+  frames: [{ transform: 'translateX(var(--from))', opacity: 0, easing: 'linear' }, { transform: 'translateX(0)', opacity: 1, offset: 0.5 }, { transform: 'translateX(0)', offset: 0.62 }, { transform: 'scale(1.5)', offset: 0.74 }, { transform: 'scale(1.5)', offset: 0.88 }, { transform: 'none' }],
+  time: 2200, hit: 0.72, sparks: ['#8d8d93', '#c9c9ce', '#ffffff'],
+};
+MOVES['♾️'] = { // runs its own loop
+  frames: [...Array(25)].map((_, i) => { const a = (i / 24) * Math.PI * 2; return { transform: `translate(${Math.sin(a) * 44}px, ${Math.sin(a * 2) * 20}px) scale(${1 + Math.sin(a / 2) * 0.25})`, opacity: Math.min(1, i / 3) }; }),
+  time: 2000, hit: 0.96, sparks: ['#b98cff', '#ffffff', '#7cc7ff'], easing: 'linear',
+};
+MOVES['📋'] = { // flips over to show the scores
+  frames: [{ transform: 'perspective(400px) translateY(40px) rotateY(-540deg) scale(0.4)', opacity: 0, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }, { transform: 'perspective(400px) translateY(-10px) rotateY(0deg) scale(1.25)', opacity: 1, offset: 0.66 }, { transform: 'perspective(400px) translateY(0) rotateY(0deg) scale(0.96)', offset: 0.84 }, { transform: 'none' }],
+  time: 1400, hit: 0.5, sparks: ['#ffffff', '#d98245', '#c9c9ce'],
+};
+MOVES['📸'] = { // lines up the shot, then the flash goes off
+  frames: [{ transform: 'translateY(40px) scale(0.3)', opacity: 0 }, { transform: 'scale(1.2) rotate(-10deg)', opacity: 1, offset: 0.24 }, { transform: 'scale(1.2) rotate(6deg)', offset: 0.42 }, { transform: 'scale(1.2)', offset: 0.54 }, { transform: 'scale(1.02)', offset: 0.6 }, { transform: 'scale(1.3)', offset: 0.68 }, { transform: 'none' }],
+  time: 1500, hit: 0.58, sparks: ['#ffffff', '#d5efff', '#fff3cf'], flash: '#fff 30%, rgb(255 255 255 / 0.5) 50%',
+};
+const strut = [{ transform: 'translateX(var(--from)) rotate(0)', opacity: 0 }, ...[0.78, 0.56, 0.36, 0.18, 0].map((far, i) => ({ transform: `translate(calc(var(--from) * ${far}), ${i % 2 ? 0 : -14}px) rotate(${i % 2 ? 13 : -13}deg)`, opacity: 1, offset: 0.12 + i * 0.12 }))];
+MOVES['🦃'] = { // struts in and puffs up
+  frames: [...strut, { transform: 'scale(1.5) rotate(0)', offset: 0.76 }, { transform: 'scale(0.94)', offset: 0.9 }, { transform: 'none' }],
+  time: 1900, hit: 0.72, sparks: ['#d98245', '#e0262f', '#ffce70'], easing: 'ease-in-out',
+};
+MOVES.gold = { // struts in, spins, and shines
+  frames: [...strut, { transform: 'translateY(-16px) scale(1.6) rotate(360deg)', offset: 0.8 }, { transform: 'scale(0.94) rotate(360deg)', offset: 0.92 }, { transform: 'rotate(360deg)' }],
+  time: 2300, hit: 0.76, sparks: ['#ffce70', '#fff3cf', '#ffb02e', '#ffffff'], easing: 'ease-in-out', flash: '#fff, #ffce70 45%',
+};
 const PLAIN = { // everything else pops up
   frames: [{ transform: 'translateY(40px) scale(0.2)', opacity: 0 }, { transform: 'translateY(-16px) scale(1.35)', opacity: 1, offset: 0.4 }, { transform: 'translateY(0) scale(1.1, 0.9)', offset: 0.66 }, { transform: 'scale(0.97, 1.05)', offset: 0.84 }, { transform: 'none' }],
   time: 1000, hit: 0.36, sparks: ['#ffffff', '#c9c9ce', '#ffce70'],
@@ -69,11 +123,19 @@ export function sparks(node, colours, scale = 1) {
   }
 }
 
+function flash(node, light) {
+  const f = document.createElement('i');
+  f.className = 'flash';
+  f.style.background = `radial-gradient(${light}, transparent 72%)`;
+  node.append(f);
+  f.animate([{ transform: 'scale(0.4)', opacity: 1 }, { transform: 'scale(2.4)', opacity: 0 }], { duration: 650, easing: 'ease-out' }).finished.catch(() => {}).then(() => f.remove());
+}
+
 // node: the sticker in the chat, holding one <span> with the emoji
 export function land(node) {
   if (calm.matches || node.dataset.busy) return;
   const face = node.querySelector('span');
-  const move = MOVES[face.textContent] ?? PLAIN;
+  const move = MOVES[node.matches('.golden') ? 'gold' : face.textContent] ?? PLAIN;
   node.dataset.busy = '1';
   const mine = !!node.closest('.mine'); // rolls in from the middle of the chat, whichever side it sits on
   face.style.setProperty('--from', mine ? '-170px' : '170px');
@@ -81,16 +143,16 @@ export function land(node) {
   face.style.transformOrigin = move.origin ?? '';
   face.animate(move.frames.map((f) => ({ easing: move.easing ?? 'ease-out', ...f })), { duration: move.time })
     .finished.catch(() => {}).then(() => { delete node.dataset.busy; });
-  setTimeout(() => { if (node.isConnected) sparks(node, move.sparks); }, move.time * move.hit);
+  setTimeout(() => { if (!node.isConnected) return; sparks(node, move.sparks); if (move.flash) flash(node, move.flash); }, move.time * move.hit);
 }
 
 // The button: squashes, springs back, and throws the emoji up towards the chat
-export function launch(button, emoji) {
+export function launch(button, emoji, gold) {
   if (calm.matches) return;
   button.animate([{ transform: 'scale(0.8)' }, { transform: 'scale(1.14)', offset: 0.45 }, { transform: 'none' }], { duration: 420, easing: SPRING });
   const r = button.getBoundingClientRect();
   const copy = document.createElement('span');
-  copy.className = 'flying';
+  copy.className = gold ? 'flying goldbird' : 'flying';
   copy.setAttribute('aria-hidden', 'true');
   copy.textContent = emoji;
   copy.style.left = `${r.left + r.width / 2}px`;

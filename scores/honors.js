@@ -1,7 +1,7 @@
 // Streaks, milestones and a secret, all worked out from the score sheets in games.js.
 // Levels follow a pattern that never ends, so there is always a next one.
-import { canceled, weeks } from './games.js?v=34';
-import { calendar, scoreLine } from './scoring.js?v=34';
+import { canceled, weeks } from './games.js?v=35';
+import { calendar, scoreLine } from './scoring.js?v=35';
 
 // A few hand-picked levels, then the same step forever
 const ladder = (first, step, top = Infinity) => (value) => {
@@ -23,7 +23,7 @@ export const STATS = [
 ];
 
 const every = (step) => ladder([step === 1 ? 2 : 3, step === 1 ? 3 : 5], step);
-const TITLES = [[50, 'Immortal', '♾️'], [30, 'Landmark', '🗿'], [20, 'Furniture', '🛋️'], [10, 'Pillar', '🏛️'], [5, 'Lock', '🔒'], [0, 'Regular', '📌']];
+export const TITLES = [[50, 'Immortal', '♾️'], [30, 'Landmark', '🗿'], [20, 'Furniture', '🛋️'], [10, 'Pillar', '🏛️'], [5, 'Lock', '🔒'], [0, 'Regular', '📌']];
 // In the order they win the spot on a profile pic. Only one shows there at a time.
 export const STREAKS = [
   { id: 'fire', emoji: '🔥', name: 'On Fire', level: every(1), says: (n) => `won ${n} games in a row` },
@@ -34,7 +34,6 @@ export const STREAKS = [
   { id: 'weeks', emoji: '📌', name: 'Regular', level: every(5), says: (n) => `bowled ${n} weeks in a row`, title: (n) => TITLES.find(([from]) => n >= from) },
   { id: 'ice', emoji: '🧊', name: 'Ice Cold', level: ladder([8], 1, 10), says: (n) => `left ${n} open frames in one game` },
 ];
-export const STREAK_EMOJI = [...STREAKS.filter((s) => s.id !== 'weeks').map((s) => ({ emoji: s.emoji, name: s.name })), ...TITLES.map(([, name, emoji]) => ({ emoji, name }))];
 const dress = (s, n) => { const t = s.title?.(s.level(n).reached); return { id: s.id, n, name: t ? t[1] : s.name, emoji: t ? t[2] : s.emoji, ...s.level(n), says: s.says(n) }; };
 
 // Every strike ball and every finished frame of one game, in order
@@ -91,12 +90,15 @@ export function honors(some = weeks) {
     }
   });
   for (const p of all.values()) {
-    const earned = (from) => STREAKS.filter((s) => s.level(from[s.id] ?? 0).reached).map((s) => dress(s, from[s.id]));
+    // Ice Cold is nobody else's business: it stays out of the lists and only shows on your own profile
+    const earned = (from) => STREAKS.filter((s) => s.id !== 'ice' && s.level(from[s.id] ?? 0).reached).map((s) => dress(s, from[s.id]));
     p.live = earned(p.now);
+    const ice = STREAKS.find((s) => s.id === 'ice');
+    p.cold = ice.level(p.record.ice ?? 0).reached ? dress(ice, p.record.ice) : null;
     p.past = earned(p.record).filter((r) => !p.live.some((l) => l.id === r.id && l.n === r.n));
   }
   return all;
 }
 
 const today = honors();
-export const honorsOf = (name) => today.get(name) ?? { pins: 0, strikes: 0, spares: 0, best: 0, turkeys: 0, now: {}, live: [], past: [] };
+export const honorsOf = (name) => today.get(name) ?? { pins: 0, strikes: 0, spares: 0, best: 0, turkeys: 0, now: {}, record: {}, live: [], past: [], cold: null };

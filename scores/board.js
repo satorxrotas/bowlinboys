@@ -1,20 +1,15 @@
-import { MEDALS, shortName } from './scoring.js?v=34';
-import { el, escapeToClose } from './ui.js?v=34';
-import { STREAK_EMOJI, honorsOf } from './honors.js?v=34';
-import { celebrate, firstTime } from './turkey.js?v=34';
-import { avatar, loadPhotos } from './players.js?v=34';
-import { badge } from '../badge.js?v=34';
-import { api, guard, me } from './session.js?v=34';
-import { birthdayLine, firstBirthday } from './birthday.js?v=34';
-import { bringToLife, launch } from './sticker.js?v=34';
-import { firstShow, newYearLine } from './newyear.js?v=34';
-import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=34';
+import { MEDALS, shortName } from './scoring.js?v=35';
+import { el, escapeToClose } from './ui.js?v=35';
+import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=35';
+import { celebrate, firstTime } from './turkey.js?v=35';
+import { avatar, loadPhotos } from './players.js?v=35';
+import { badge } from '../badge.js?v=35';
+import { api, guard, me } from './session.js?v=35';
+import { birthdayLine, firstBirthday } from './birthday.js?v=35';
+import { bringToLife, launch } from './sticker.js?v=35';
+import { firstShow, newYearLine } from './newyear.js?v=35';
+import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=35';
 
-// Stickers everyone has. Sent as a message holding just the emoji, so the Google script needs no change.
-// An invisible mark on the end tells it apart from the same emoji typed into a message.
-const FREE = [{ emoji: '🎳', name: 'Bowling' }];
-// Streak stickers work the same way, and only show up as buttons while the sender's streak is on.
-const MARK = '\u200b';
 const MARKED_SINCE = 1798808525000; // before this, every lone 🎳 counts as a sticker
 const REFRESH = 8000; // how often to look for new messages while the board is open
 const $ = (id) => document.getElementById(id);
@@ -38,11 +33,9 @@ function line(m) {
   if (m.event === 'album') return el('li', { className: 'event' }, avatar(m.by), el('p', {}, `📸 ${m.by} added ${m.n > 1 ? `${m.n} photos` : 'a photo'} to ${shortName(m.week)}`), time);
   if (m.event === 'honor') return el('li', { className: 'event honor' }, avatar(m.who), el('p', {}, `${m.who} ${m.text}`), time);
   if (m.event === 'turkey') return turkeyLine(m, time);
-  const free = [...FREE, ...STREAK_EMOJI].find((x) => m.text === x.emoji + MARK || (m.text === '🎳' && x.emoji === '🎳' && m.at < MARKED_SINCE));
-  const sticker = m.sticker ?? free?.emoji;
-  const name = (free ?? MEDALS.find((x) => x.emoji === sticker))?.name;
+  const sticker = m.sticker ? STICKERS.find((x) => x.emoji === m.sticker) : stickerIn(m.text) ?? (m.text === '🎳' && m.at < MARKED_SINCE ? STICKERS[0] : null);
   const body = sticker
-    ? el('p', { className: 'sticker', role: 'img', ariaLabel: `${name} sticker` }, el('span', {}, sticker))
+    ? el('p', { className: sticker.gold ? 'sticker golden' : 'sticker', role: 'img', ariaLabel: `${sticker.name} sticker` }, el('span', {}, sticker.emoji))
     : el('p', { className: 'text' }, m.text);
   if (sticker) bringToLife(body, m.id);
   return el('li', { className: m.by === me() ? 'mine' : '' }, avatar(m.by),
@@ -149,27 +142,26 @@ $('compose').addEventListener('submit', async (e) => {
 });
 
 function stickers() {
-  const streaks = honorsOf(me()).live.map((s) => ({ emoji: s.emoji, name: s.name }));
-  const free = [...FREE, ...streaks].map((s) => {
-    const b = el('button', { type: 'button', className: 'tile', title: `Send ${s.emoji}` }, s.emoji);
+  const { open, shut } = stickersFor(me());
+  const tile = (s, kind) => el('button', { type: 'button', className: `tile ${kind}` }, el('span', { className: s.gold ? 'goldbird' : '' }, s.emoji));
+  const row = $('stickers');
+  const at = row.scrollLeft;
+  row.replaceChildren(...open.map((s) => {
+    const b = tile(s, '');
+    b.title = s.name;
     b.setAttribute('aria-label', `Send ${s.name} sticker`);
-    b.addEventListener('click', () => { if (!busy) launch(b, s.emoji); post({ text: s.emoji + MARK }); });
+    b.addEventListener('click', () => { if (!busy) launch(b, s.emoji, s.gold); post(s.medal ? { sticker: s.emoji } : { text: s.text }); });
     return b;
-  });
-  const [bowling, ...mine] = free;
-  $('stickers').replaceChildren(bowling, ...MEDALS.map((m, i) => {
-    const open = unlocked(me(), i);
-    const b = el('button', { type: 'button', className: open ? 'tile' : 'tile locked' }, m.emoji);
-    b.setAttribute('aria-label', open ? `Send ${m.name} sticker` : `${m.name} sticker, locked. Unlocks by ${m.how}.`);
-    b.title = open ? `Send ${m.emoji}` : `Unlocks by ${m.how}`;
-    b.addEventListener('click', () => {
-      if (!open) return say(`${m.emoji} unlocks by ${m.how}.`);
-      if (!busy) launch(b, m.emoji);
-      return post({ sticker: m.emoji });
-    });
+  }), ...shut.map((s) => {
+    const b = tile(s, 'locked');
+    b.title = `Unlocks by ${s.how}`;
+    b.setAttribute('aria-label', `${s.name} sticker, locked. Unlocks by ${s.how}.`);
+    b.addEventListener('click', () => say(`${s.emoji} unlocks by ${s.how}.`));
     return b;
-  }), ...mine);
+  }));
+  row.scrollLeft = at;
 }
+document.addEventListener('newplayers', () => { if (me()) stickers(); }); // score sheets and photos arrive a moment later
 
 if (guard()) {
   $('week').textContent = me() ? `Signed in as ${me()}` : '';

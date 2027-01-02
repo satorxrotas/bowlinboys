@@ -1,9 +1,10 @@
 // A player's trophy shelf: live streaks, how close the next milestones are, and every badge earned
-import { STATS, STREAKS, honorsOf } from './honors.js?v=34';
-import { weeks } from './games.js?v=34';
-import { MEDALS, medals } from './scoring.js?v=34';
-import { photosBy, sheetsBy } from './uploads.js?v=34';
-import { el, times } from './ui.js?v=34';
+import { STATS, STREAKS, honorsOf } from './honors.js?v=35';
+import { weeks } from './games.js?v=35';
+import { MEDALS, medals } from './scoring.js?v=35';
+import { photosBy, sheetsBy } from './uploads.js?v=35';
+import { me } from './session.js?v=35';
+import { el, times } from './ui.js?v=35';
 
 const won = medals(weeks);
 
@@ -48,5 +49,6 @@ export function shelf(name) {
     ...STATS.map((s) => bar(ICON[s.id]?.() ?? el('span', { className: 'icon' }, s.emoji), s.name, p[s.id], s.level(p[s.id]))),
     bar(el('span', { className: 'icon' }, '📌'), 'Weeks in a row', p.now.weeks ?? 0, attendance.level(p.now.weeks ?? 0))));
   box.append(el('h3', {}, 'Badges earned'), earned(name, p));
+  if (p.cold && me() === name) box.append(el('h3', {}, 'Just for you'), el('ul', { className: 'chips' }, chip(p.cold)), el('p', { className: 'hush' }, 'Nobody else can see this one.'));
   return box;
 }

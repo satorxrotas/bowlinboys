@@ -1,11 +1,11 @@
 // Upload scores: a player sends in photos of the paper sheet, and says which week it was.
 // The Google script keeps them in Drive, where they are read and added to games.js.
-import { HOME, canceled, weeks } from './games.js?v=34';
-import { calendar, nextWeek, weekKey, weekName } from './scoring.js?v=34';
-import { el, escapeToClose } from './ui.js?v=34';
-import { loadPhotos } from './players.js?v=34';
-import { open, shrink } from './pictures.js?v=34';
-import { api, guard, me } from './session.js?v=34';
+import { HOME, canceled, weeks } from './games.js?v=35';
+import { calendar, nextWeek, weekKey, weekName } from './scoring.js?v=35';
+import { el, escapeToClose } from './ui.js?v=35';
+import { loadPhotos } from './players.js?v=35';
+import { open, shrink } from './pictures.js?v=35';
+import { api, guard, me } from './session.js?v=35';
 
 const MAX = 8;
 const main = document.getElementById('upload');
