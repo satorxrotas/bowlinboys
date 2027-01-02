@@ -1,16 +1,19 @@
-import { MEDALS } from './scoring.js?v=31';
-import { el, escapeToClose } from './ui.js?v=31';
-import { avatar, loadPhotos } from './players.js?v=31';
-import { badge } from '../badge.js?v=31';
-import { api, guard, me } from './session.js?v=31';
-import { birthdayLine, firstBirthday } from './birthday.js?v=31';
-import { bringToLife, launch } from './sticker.js?v=31';
-import { firstShow, newYearLine } from './newyear.js?v=31';
-import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=31';
+import { MEDALS } from './scoring.js?v=32';
+import { el, escapeToClose } from './ui.js?v=32';
+import { STREAK_EMOJI, honorsOf } from './honors.js?v=32';
+import { celebrate, firstTime } from './turkey.js?v=32';
+import { avatar, loadPhotos } from './players.js?v=32';
+import { badge } from '../badge.js?v=32';
+import { api, guard, me } from './session.js?v=32';
+import { birthdayLine, firstBirthday } from './birthday.js?v=32';
+import { bringToLife, launch } from './sticker.js?v=32';
+import { firstShow, newYearLine } from './newyear.js?v=32';
+import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=32';
 
 // Stickers everyone has. Sent as a message holding just the emoji, so the Google script needs no change.
 // An invisible mark on the end tells it apart from the same emoji typed into a message.
 const FREE = [{ emoji: '🎳', name: 'Bowling' }];
+// Streak stickers work the same way, and only show up as buttons while the sender's streak is on.
 const MARK = '\u200b';
 const MARKED_SINCE = 1798808525000; // before this, every lone 🎳 counts as a sticker
 const REFRESH = 8000; // how often to look for new messages while the board is open
@@ -31,7 +34,9 @@ function line(m) {
   if (m.event === 'photo') {
     return el('li', { className: 'event' }, avatar(m.by), el('p', {}, `${m.by} added a profile pic`), time);
   }
-  const free = FREE.find((x) => m.text === x.emoji + MARK || (m.text === x.emoji && m.at < MARKED_SINCE));
+  if (m.event === 'honor') return el('li', { className: 'event honor' }, avatar(m.who), el('p', {}, `${m.who} ${m.text}`), time);
+  if (m.event === 'turkey') return turkeyLine(m, time);
+  const free = [...FREE, ...STREAK_EMOJI].find((x) => m.text === x.emoji + MARK || (m.text === '🎳' && x.emoji === '🎳' && m.at < MARKED_SINCE));
   const sticker = m.sticker ?? free?.emoji;
   const name = (free ?? MEDALS.find((x) => x.emoji === sticker))?.name;
   const body = sticker
@@ -40,6 +45,25 @@ function line(m) {
   if (sticker) bringToLife(body, m.id);
   return el('li', { className: m.by === me() ? 'mine' : '' }, avatar(m.by),
     el('div', { className: 'said' }, el('div', { className: 'by' }, el('strong', {}, m.by), time), body));
+}
+
+// The secret badge's moment. Plays the first time it's on screen, and again when tapped.
+const turkeyLines = new Map();
+function turkeyLine(m, time) {
+  if (turkeyLines.has(m.id)) return turkeyLines.get(m.id);
+  const gold = m.n % 5 === 0;
+  const pic = avatar(m.who, m.n);
+  const button = el('button', { type: 'button', className: gold ? 'unlocked gold' : 'unlocked' }, pic, el('strong', {}, `${m.who} unlocked ${gold ? 'gold' : 'something'}`));
+  button.addEventListener('click', () => celebrate(pic, m.n));
+  const item = el('li', { className: 'event newyear' }, button, time);
+  const watch = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    watch.disconnect();
+    if (m.preview || firstTime(m.who, `post-${m.n}`)) setTimeout(() => celebrate(pic, m.n), 700);
+  }, { threshold: 0.7 });
+  watch.observe(button);
+  turkeyLines.set(m.id, item);
+  return item;
 }
 
 let shown = '';
@@ -123,13 +147,15 @@ $('compose').addEventListener('submit', async (e) => {
 });
 
 function stickers() {
-  const free = FREE.map((s) => {
+  const streaks = honorsOf(me()).live.map((s) => ({ emoji: s.emoji, name: s.name }));
+  const free = [...FREE, ...streaks].map((s) => {
     const b = el('button', { type: 'button', className: 'tile', title: `Send ${s.emoji}` }, s.emoji);
     b.setAttribute('aria-label', `Send ${s.name} sticker`);
     b.addEventListener('click', () => { if (!busy) launch(b, s.emoji); post({ text: s.emoji + MARK }); });
     return b;
   });
-  $('stickers').replaceChildren(...free, ...MEDALS.map((m, i) => {
+  const [bowling, ...mine] = free;
+  $('stickers').replaceChildren(bowling, ...MEDALS.map((m, i) => {
     const open = unlocked(me(), i);
     const b = el('button', { type: 'button', className: open ? 'tile' : 'tile locked' }, m.emoji);
     b.setAttribute('aria-label', open ? `Send ${m.name} sticker` : `${m.name} sticker, locked. Unlocks by ${m.how}.`);
@@ -140,7 +166,7 @@ function stickers() {
       return post({ sticker: m.emoji });
     });
     return b;
-  }));
+  }), ...mine);
 }
 
 if (guard()) {

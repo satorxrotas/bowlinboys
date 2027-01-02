@@ -7,9 +7,9 @@
 export const roster = ['Joe', 'Coop', 'Matt', 'Max', 'Sadie', 'Bill'];
 
 // Canceled weeks. They stay on the lists, crossed out, and can't be opened.
-// (Keep "week" first: the Google script announces any "season, week" pair it finds as new scores.)
 export const canceled = [{ week: 'II', season: 1 }];
 
+// After adding a week, run: node tools/make-news.mjs   (it prepares the message board posts and notifications)
 export const weeks = [
   {
     season: 1,

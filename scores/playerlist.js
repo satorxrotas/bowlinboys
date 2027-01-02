@@ -1,9 +1,10 @@
-import { roster, weeks } from './games.js?v=31';
-import { MEDALS, medals, standings } from './scoring.js?v=31';
-import { el, escapeToClose } from './ui.js?v=31';
-import { avatar, everyone, hasPhoto, openProfile } from './players.js?v=31';
-import { MEMBERS } from './config.js?v=31';
-import { guard, me, signOut } from './session.js?v=31';
+import { roster, weeks } from './games.js?v=32';
+import { MEDALS, medals, standings } from './scoring.js?v=32';
+import { el, escapeToClose } from './ui.js?v=32';
+import { avatar, everyone, hasPhoto, openProfile } from './players.js?v=32';
+import { MEMBERS } from './config.js?v=32';
+import { honorsOf } from './honors.js?v=32';
+import { guard, me, signOut } from './session.js?v=32';
 
 const list = document.getElementById('players');
 const won = medals(weeks);
@@ -15,10 +16,14 @@ function row(p) {
   const facts = bowled ? `${bowled} ${bowled === 1 ? 'game' : 'games'}, ${p.pins.toLocaleString('en')} pins` : "Hasn't bowled yet";
   const earned = MEDALS.filter((_, i) => won.get(p.name)?.[i]);
   const mine = me() === p.name;
+  const open = el('button', { type: 'button', className: 'open' }, p.name);
+  open.setAttribute('aria-label', `${p.name}, trophy shelf`);
+  open.addEventListener('click', () => openProfile(p.name));
   const item = el('li', { className: bowled ? '' : 'out' }, avatar(p.name),
     el('div', { className: 'who' },
-      el('h2', {}, p.name, mine ? el('span', { className: 'you' }, ' (you)') : null),
-      el('p', {}, el('span', {}, facts), ...earned.map((m) => el('span', { className: 'medal', role: 'img', ariaLabel: `, ${m.name}` }, m.emoji)))));
+      el('h2', {}, open, mine ? el('span', { className: 'you' }, ' (you)') : null),
+      el('p', {}, el('span', {}, facts), ...earned.map((m) => el('span', { className: 'medal', role: 'img', ariaLabel: `, ${m.name}` }, m.emoji)),
+        ...honorsOf(p.name).live.map((s) => el('span', { className: 'medal', role: 'img', ariaLabel: `, ${s.name}`, title: s.name }, s.emoji)))));
   if (mine || !MEMBERS) {
     const change = el('button', { type: 'button', className: 'change' }, hasPhoto(p.name) ? 'Change photo' : 'Add photo');
     change.setAttribute('aria-label', `${change.textContent}, ${p.name}`);

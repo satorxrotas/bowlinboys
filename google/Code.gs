@@ -41,7 +41,7 @@ function setup() {
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('playersChanged').forSpreadsheet(book).onChange().create();
   ScriptApp.newTrigger('everyFiveMinutes').timeBased().everyMinutes(5).create();
-  locked_(newScores_);
+  try { locked_(news_); } catch (err) { console.error(err); } // the site couldn't be read: the hourly check will
   const next = nextBirthday_();
   console.log(next ? 'Birthdays: ready. Next is ' + next + '.' : 'Birthdays: none in the sheet yet.');
   pushCheck_();
@@ -49,7 +49,7 @@ function setup() {
 
 // Nothing private here: photos and messages need a signed-in player
 function doGet() {
-  return reply_({ version: 4 });
+  return reply_({ version: 5 });
 }
 
 function doPost(e) {
@@ -336,29 +336,39 @@ function banner_(name) {
   return file ? 'data:' + file.getMimeType() + ';base64,' + Utilities.base64Encode(file.getBlob().getBytes()) : '';
 }
 
-// ---- New scores ----
+// ---- News from the site ----
 function hourly_() {
   const cache = CacheService.getScriptCache();
   if (cache.get('hourly')) return [];
   cache.put('hourly', '1', 55 * 60);
-  try { return newScores_(); } catch (err) { console.error(err); return []; } // the site couldn't be reached: next hour
+  try { return news_(); } catch (err) { console.error(err); return []; } // the site couldn't be reached: next hour
 }
-// Looks at the site's own list of weeks. A week that wasn't there before goes on the board.
-function newScores_() {
-  const page = UrlFetchApp.fetch(SITE + 'scores/games.js?' + Date.now(), { muteHttpExceptions: true });
+// Reads the site's news list (scores/news.json): new scores, milestones, streaks and so on.
+// Anything that wasn't there before goes on the board and out as a notification.
+function news_() {
+  const page = UrlFetchApp.fetch(SITE + 'scores/news.json?' + Date.now(), { muteHttpExceptions: true });
   if (page.getResponseCode() !== 200) return [];
-  const weeks = [];
-  page.getContentText().replace(/season:\s*(\d+),\s*week:\s*'([^']{1,8})'/g, (all, season, week) => { weeks.push('Week ' + week + ', Season ' + season); return all; });
+  const items = JSON.parse(page.getContentText()).slice(0, 60);
+  if (!items.length) return [];
   const props = PropertiesService.getScriptProperties();
-  const before = props.getProperty('weeks');
-  if (!weeks.length) return [];
-  props.setProperty('weeks', JSON.stringify(weeks));
-  if (!before) return []; // first look
-  const known = JSON.parse(before);
-  return weeks.filter((w) => known.indexOf(w) < 0).map((w) => {
-    add_({ by: '', event: 'scores', text: w });
-    return { to: () => true, say: { title: '🎳 New scores are up', body: w + '. See where you landed.', count: 1 } };
+  const before = props.getProperty('news');
+  const known = JSON.parse(before || '[]');
+  const fresh = items.filter((x) => x.id && known.indexOf(x.id) < 0);
+  if (!fresh.length) return [];
+  props.setProperty('news', JSON.stringify(known.concat(fresh.map((x) => String(x.id).slice(0, 60))).slice(-120)));
+  if (!before) return []; // first look: what's already there isn't news
+  fresh.forEach((x) => {
+    if (!x.post) return;
+    const post = { by: '', event: String(x.post.event).slice(0, 20) };
+    if (x.post.who) post.who = String(x.post.who).slice(0, 30);
+    if (x.post.text) post.text = String(x.post.text).slice(0, 300);
+    if (x.post.n) post.n = Number(x.post.n);
+    add_(post);
   });
+  return fresh.filter((x) => x.say).map((x) => ({
+    to: (p) => x.to === 'all' || p.name === x.to,
+    say: { title: String(x.say.title).slice(0, 80), body: String(x.say.body).slice(0, 300), count: Number(x.say.count) || 0 },
+  }));
 }
 
 // ---- Notifications ----

@@ -1,0 +1,67 @@
+[
+ {
+  "id": "scores-s1-iii",
+  "post": {
+   "event": "scores",
+   "text": "Week III, Season 1"
+  },
+  "to": "all",
+  "say": {
+   "title": "🎳 New scores are up",
+   "body": "Week III, Season 1. See where you landed.",
+   "count": 5
+  }
+ },
+ {
+  "id": "honor-s1-iii-max",
+  "to": "Max",
+  "post": {
+   "event": "honor",
+   "who": "Max",
+   "text": "reached 500 pins and a 125 game"
+  },
+  "say": {
+   "title": "🏅 Nice one, Max",
+   "body": "You reached 500 pins and a 125 game."
+  }
+ },
+ {
+  "id": "honor-s1-iii-joe",
+  "to": "Joe",
+  "post": {
+   "event": "honor",
+   "who": "Joe",
+   "text": "reached 500 pins, 10 strikes and 20 spares, and earned 💯 Century Club"
+  },
+  "say": {
+   "title": "🏅 Nice one, Joe",
+   "body": "You reached 500 pins, 10 strikes and 20 spares, and earned 💯 Century Club."
+  }
+ },
+ {
+  "id": "honor-s1-iii-coop",
+  "to": "Coop",
+  "post": {
+   "event": "honor",
+   "who": "Coop",
+   "text": "reached 500 pins, and earned 💯 Century Club"
+  },
+  "say": {
+   "title": "🏅 Nice one, Coop",
+   "body": "You reached 500 pins, and earned 💯 Century Club."
+  }
+ },
+ {
+  "id": "honor-s1-iii-matt",
+  "to": "Matt",
+  "post": {
+   "event": "honor",
+   "who": "Matt",
+   "text": "reached 100 pins, 10 spares and a 125 game"
+  },
+  "say": {
+   "title": "🏅 Nice one, Matt",
+   "body": "You reached 100 pins, 10 spares and a 125 game."
+  }
+ }
+]

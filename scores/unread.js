@@ -1,7 +1,7 @@
 // Which board messages this player hasn't seen yet. Shared by the board and the home page bubble.
-import { weeks } from './games.js?v=31';
-import { MEDALS, medals } from './scoring.js?v=31';
-import { me } from './session.js?v=31';
+import { weeks } from './games.js?v=32';
+import { MEDALS, medals } from './scoring.js?v=32';
+import { me } from './session.js?v=32';
 
 const earned = medals(weeks);
 export const unlocked = (name, i) => !!earned.get(name)?.[i];
@@ -15,7 +15,9 @@ export const NEW_YEAR = { id: 'new-year-2027', at: PREVIEW ? Date.now() : new Da
 
 // A birthday banner to look at before the day: board/?preview=birthday&who=Coop
 const ask = new URLSearchParams(location.search);
-const SAMPLE = ask.get('preview') === 'birthday' ? [{ id: 'birthday-preview', at: Date.now(), by: '', event: 'birthday', who: (ask.get('who') || 'Coop').slice(0, 30), preview: true }] : [];
+const SAMPLE = ask.get('preview') === 'birthday' ? [{ id: 'birthday-preview', at: Date.now(), by: '', event: 'birthday', who: (ask.get('who') || 'Coop').slice(0, 30), preview: true }]
+  // The secret badge: board/?preview=turkey&n=3, or n=5 for gold
+  : ask.get('preview') === 'turkey' ? [{ id: 'turkey-preview', at: Date.now(), by: '', event: 'turkey', who: (ask.get('who') || 'Coop').slice(0, 30), n: Math.min(Math.max(parseInt(ask.get('n'), 10) || 1, 1), 24), preview: true }] : [];
 
 // Everything the board shows, oldest first. A sticker only counts if its sender has earned it.
 export function visible(messages) {

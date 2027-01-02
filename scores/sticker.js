@@ -31,17 +31,39 @@ const medal = (sparks) => ({ // drops in on its ribbon and swings to a stop
 });
 MOVES['🥈'] = medal(['#ffffff', '#c3ccd8', '#8f9bab']);
 MOVES['🥉'] = medal(['#ffc08a', '#d98245', '#ffe3cb']);
+MOVES['🔥'] = { // flares up
+  frames: [{ transform: 'translateY(30px) scale(0.2, 0.1)', opacity: 0 }, { transform: 'translateY(-8px) scale(1.25, 1.7)', opacity: 1, offset: 0.25 }, { transform: 'scale(1.3, 0.95) rotate(-5deg)', offset: 0.42 },
+    { transform: 'translateY(-5px) scale(1.05, 1.35) rotate(5deg)', offset: 0.6 }, { transform: 'scale(1.12, 0.96) rotate(-3deg)', offset: 0.8 }, { transform: 'none' }],
+  time: 1300, hit: 0.2, sparks: ['#ffb02e', '#ff6a1f', '#ffe08a'], origin: '50% 100%',
+};
+MOVES['💯'] = { // stamped down hard
+  frames: [{ transform: 'rotate(-26deg) scale(3)', opacity: 0, easing: 'ease-in' }, { transform: 'rotate(-4deg) scale(0.86)', opacity: 1, offset: 0.26 }, { transform: 'rotate(5deg) scale(1.16)', offset: 0.45 }, { transform: 'scale(0.97)', offset: 0.7 }, { transform: 'none' }],
+  time: 950, hit: 0.26, sparks: ['#e0262f', '#ffffff', '#ff8a8f'],
+};
+MOVES['🧊'] = { // shivers
+  frames: [{ transform: 'translateY(-50px)', opacity: 0, easing: 'ease-in' }, { transform: 'translateY(0) scale(1.15, 0.85)', opacity: 1, offset: 0.24 },
+    ...[-5, 5, -5, 5, -4, 4, -3, 3].map((x, i) => ({ transform: `translateX(${x}px) rotate(${x}deg)`, offset: 0.34 + i * 0.07 })), { transform: 'none' }],
+  time: 1400, hit: 0.24, sparks: ['#a4d8ff', '#ffffff', '#d5efff'],
+};
+MOVES['🧹'] = { // sweeps
+  frames: [{ transform: 'translateX(var(--from)) rotate(-30deg)', opacity: 0 }, { transform: 'translateX(20px) rotate(28deg)', opacity: 1, offset: 0.3 }, { transform: 'translateX(-20px) rotate(-28deg)', offset: 0.52 }, { transform: 'translateX(12px) rotate(18deg)', offset: 0.74 }, { transform: 'none' }],
+  time: 1400, hit: 0.3, sparks: ['#ffe08a', '#ffffff', '#c9c9ce'], origin: '50% 20%',
+};
+const PLAIN = { // everything else pops up
+  frames: [{ transform: 'translateY(40px) scale(0.2)', opacity: 0 }, { transform: 'translateY(-16px) scale(1.35)', opacity: 1, offset: 0.4 }, { transform: 'translateY(0) scale(1.1, 0.9)', offset: 0.66 }, { transform: 'scale(0.97, 1.05)', offset: 0.84 }, { transform: 'none' }],
+  time: 1000, hit: 0.36, sparks: ['#ffffff', '#c9c9ce', '#ffce70'],
+};
 
-function sparks(node, colours) {
+export function sparks(node, colours, scale = 1) {
   const around = Math.random() * 6;
   for (let i = 0; i < 14; i++) {
-    const a = around + (i / 14) * Math.PI * 2, far = 44 + Math.random() * 30, size = 4 + Math.random() * 4;
+    const a = around + (i / 14) * Math.PI * 2, far = (44 + Math.random() * 30) * scale, size = 4 + Math.random() * 4;
     const bit = document.createElement('i');
     bit.className = 'spark';
     bit.style.cssText = `width:${size}px;height:${size}px;background:${colours[i % colours.length]}`;
     node.append(bit);
     bit.animate([
-      { transform: `translate(${Math.cos(a) * 16}px, ${Math.sin(a) * 16}px)`, opacity: 1 },
+      { transform: `translate(${Math.cos(a) * 16 * scale}px, ${Math.sin(a) * 16 * scale}px)`, opacity: 1 },
       { transform: `translate(${Math.cos(a) * far}px, ${Math.sin(a) * far + 14}px) scale(0.2)`, opacity: 0 },
     ], { duration: 620 + Math.random() * 260, easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)' }).finished.catch(() => {}).then(() => bit.remove());
   }
@@ -51,8 +73,7 @@ function sparks(node, colours) {
 export function land(node) {
   if (calm.matches || node.dataset.busy) return;
   const face = node.querySelector('span');
-  const move = MOVES[face.textContent];
-  if (!move) return;
+  const move = MOVES[face.textContent] ?? PLAIN;
   node.dataset.busy = '1';
   const mine = !!node.closest('.mine'); // rolls in from the middle of the chat, whichever side it sits on
   face.style.setProperty('--from', mine ? '-170px' : '170px');

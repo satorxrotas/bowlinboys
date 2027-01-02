@@ -1,7 +1,11 @@
 // Profile photos: shows them beside names, and lets a player change their own.
-import { API, MEMBERS } from './config.js?v=31';
-import { slideOpen, slideClose } from '../slide.js?v=31';
-import { api, me, session } from './session.js?v=31';
+import { API, MEMBERS } from './config.js?v=32';
+import { slideOpen, slideClose } from '../slide.js?v=32';
+import { api, me, session } from './session.js?v=32';
+
+import { honorsOf } from './honors.js?v=32';
+import { shelf } from './shelf.js?v=32';
+import { celebrate, firstTime, stack } from './turkey.js?v=32';
 
 const SIZE = 384;
 export const enabled = !!API;
@@ -23,15 +27,31 @@ function paint(node) {
   const id = idOf(name);
   node.textContent = photos[id] ? '' : name[0];
   node.style.backgroundImage = photos[id] ? `url("${photos[id]}")` : '';
+  adorn(node);
+}
+// What a pic wears: turkeys for good, and a ring and badge for as long as a streak lasts
+function adorn(node) {
+  const p = honorsOf(node.dataset.name);
+  const turkeys = Number(node.dataset.turkeys ?? p.turkeys);
+  const [streak] = p.live;
+  if (streak) {
+    node.dataset.streak = streak.id;
+    const b = document.createElement('span');
+    b.className = 'streak';
+    b.textContent = streak.emoji;
+    node.append(b);
+  }
+  if (turkeys) node.append(stack(turkeys));
 }
 const repaint = () => document.querySelectorAll('.avatar').forEach(paint);
 
 export const hasPhoto = (name) => !!photos[idOf(name)];
 
-export function avatar(name) {
+export function avatar(name, turkeys) {
   const node = document.createElement('span');
   node.className = 'avatar';
   node.dataset.name = name;
+  if (turkeys) node.dataset.turkeys = turkeys;
   node.setAttribute('aria-hidden', 'true');
   paint(node);
   return node;
@@ -73,6 +93,7 @@ function build() {
       <button type="button" class="remove" hidden>Remove photo</button>
     </div>
     <p class="status" role="status"></p>`;
+  // Trophy shelf goes last, see openProfile
   document.body.append(dialog);
 }
 
@@ -93,6 +114,9 @@ export function openProfile(name) {
   const face = $('.avatar');
   face.dataset.name = name;
   paint(face);
+  dialog.append(shelf(name));
+  const { turkeys } = honorsOf(name);
+  if (turkeys && firstTime(name, turkeys)) setTimeout(() => celebrate(face, turkeys), 800);
 
   const span = () => Math.min(image.naturalWidth, image.naturalHeight) / zoom.value; // crop width in photo pixels
   function draw() {
