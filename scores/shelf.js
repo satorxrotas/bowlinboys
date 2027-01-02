@@ -1,10 +1,10 @@
 // A player's trophy shelf: live streaks, how close the next milestones are, and every badge earned
-import { STATS, STREAKS, honorsOf } from './honors.js?v=37';
-import { weeks } from './games.js?v=37';
-import { MEDALS, medals } from './scoring.js?v=37';
-import { photosBy, sheetsBy } from './uploads.js?v=37';
-import { me } from './session.js?v=37';
-import { el, times } from './ui.js?v=37';
+import { STATS, STREAKS, honorsOf } from './honors.js?v=38';
+import { weeks } from './games.js?v=38';
+import { MEDALS, medals } from './scoring.js?v=38';
+import { photosBy, sheetsBy } from './uploads.js?v=38';
+import { me } from './session.js?v=38';
+import { el, times } from './ui.js?v=38';
 
 const won = medals(weeks);
 

@@ -168,6 +168,11 @@ h3 { margin: 0; font-weight: 400; }
 .nye-show { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; background: rgb(5 5 7 / 0.94); pointer-events: none; animation: nye-in 0.5s ease-out; transition: opacity 1.1s; }
 .nye-show.over { opacity: 0; }
 .nye-show p { padding: 0 20px; font-size: clamp(44px, 13vw, 104px); animation: nye-text 1.1s 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.nye.long strong { font-size: clamp(24px, 7vw, 40px); }
+.nye-show.long p { font-size: clamp(30px, 9.4vw, 92px); }
+.nye.spooky { background: #0a0610; }
+.nye-show.spooky { background: rgb(9 5 15 / 0.95); }
+.spooky :is(strong, p) { text-shadow: 0 0 6px #000, 0 2px 14px #000, 0 0 34px #000; }
 @keyframes nye-in { from { opacity: 0; } }
 @keyframes nye-text { from { opacity: 0; transform: scale(0.82); } }
 /* Birthdays */

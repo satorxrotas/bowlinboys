@@ -1,14 +1,14 @@
-import { MEDALS, shortName } from './scoring.js?v=37';
-import { el, escapeToClose } from './ui.js?v=37';
-import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=37';
-import { celebrate, firstTime } from './turkey.js?v=37';
-import { avatar, loadPhotos } from './players.js?v=37';
-import { badge } from '../badge.js?v=37';
-import { api, guard, me } from './session.js?v=37';
-import { birthdayLine, firstBirthday } from './birthday.js?v=37';
-import { bringToLife, launch, refuse } from './sticker.js?v=37';
-import { firstShow, newYearLine } from './newyear.js?v=37';
-import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=37';
+import { MEDALS, shortName } from './scoring.js?v=38';
+import { el, escapeToClose } from './ui.js?v=38';
+import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=38';
+import { celebrate, firstTime } from './turkey.js?v=38';
+import { avatar, loadPhotos } from './players.js?v=38';
+import { badge } from '../badge.js?v=38';
+import { api, guard, me } from './session.js?v=38';
+import { birthdayLine, firstBirthday } from './birthday.js?v=38';
+import { bringToLife, launch, refuse } from './sticker.js?v=38';
+import { firstHoliday, holidayLine } from './banner.js?v=38';
+import { markSeen, unlocked, visible } from './unread.js?v=38';
 
 const MARKED_SINCE = 1798808525000; // before this, every lone 🎳 counts as a sticker
 const REFRESH = 8000; // how often to look for new messages while the board is open
@@ -23,7 +23,7 @@ const say = (text = '') => { $('note').textContent = text; };
 function line(m) {
   const at = new Date(m.at);
   const time = el('time', { dateTime: at.toISOString() }, clock.format(at));
-  if (m.event === 'newyear') return newYearLine(time);
+  if (m.event === 'holiday') return holidayLine(m, time);
   if (m.event === 'birthday') return birthdayLine(m, time);
   if (m.event === 'scores') return el('li', { className: 'event' }, el('p', {}, `🎳 New scores are up: ${m.text}`), time);
   if (m.event === 'photo') {
@@ -64,7 +64,6 @@ function turkeyLine(m, time) {
 let shown = '';
 let newest;
 let all = [];
-let greeted = false;
 function draw(latest) {
   all = latest;
   const messages = visible(latest);
@@ -88,8 +87,7 @@ function draw(latest) {
   }
   log.replaceChildren(...(items.length ? items : [el('li', { className: 'empty' }, 'No messages yet. Say something first.')]));
   if (atEnd) log.scrollTop = log.scrollHeight;
-  if (!greeted && !document.hidden && messages.includes(NEW_YEAR)) { greeted = true; firstShow(); }
-  if (!document.hidden) firstBirthday(messages);
+  if (!document.hidden) { firstHoliday(messages); firstBirthday(messages); }
 }
 
 let busy = 0;
@@ -178,7 +176,6 @@ if (guard()) {
   refresh();
   setInterval(refresh, REFRESH);
   document.addEventListener('visibilitychange', refresh);
-  const wait = NEW_YEAR.at - Date.now();
-  if (wait > 0 && wait < 864e5) setTimeout(() => draw(all), wait + 50); // on the stroke of midnight
+  setTimeout(() => draw(all), new Date().setHours(24, 0, 0, 50) - Date.now()); // holiday banners arrive on the stroke of midnight
 }
 escapeToClose();
