@@ -1,8 +1,8 @@
 // Loading sequence: fetches the model and the 3D scene side by side,
 // drives the percentage, then hands over to the scene.
-import { MEMBERS } from './scores/config.js?v=47';
-import { api, session, signIn } from './scores/session.js?v=47';
-import { homeScreen } from './homescreen.js?v=47';
+import { MEMBERS } from './scores/config.js?v=48';
+import { api, session, signIn } from './scores/session.js?v=48';
+import { homeScreen } from './homescreen.js?v=48';
 
 const MODEL_URL = 'assets/spirit.glb?v=19';
 // Shortest time the counter takes to run 0-100. Quicker when coming back from the scoreboard.
@@ -102,7 +102,7 @@ async function door() {
   await wait(500);
   await homeScreen();
   // Someone sent straight to a page inside goes there now
-  if (/^(scores|leaderboard|players|board)\/(#[\w-]*)?$/.test(to ?? '')) {
+  if (/^(scores|leaderboard|players|board|guide)\/(#[\w-]*)?$/.test(to ?? '')) {
     location.replace(to);
     await new Promise(() => {});
   }
@@ -125,7 +125,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 try {
   const counted = runCounter();
-  const code = import('./scene.js?v=47').then((m) => { progress.code = 1; return m; });
+  const code = import('./scene.js?v=48').then((m) => { progress.code = 1; return m; });
   const [buffer, { createScene }] = await Promise.all([fetchModel(), code]);
   const scene = await createScene(canvas, buffer);
   progress.ready = 1;

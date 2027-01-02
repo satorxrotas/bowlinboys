@@ -1,14 +1,14 @@
-// Home page menu, behind the hamburger: Scores > Season > Week, Leaderboard, Players.
+// Home page menu, behind the hamburger: Scores > Season > Week, Leaderboard, Players, Badge Guide.
 // Built from scores/games.js, so new weeks appear by themselves.
-import { canceled, weeks } from './scores/games.js?v=47';
-import { MEMBERS } from './scores/config.js?v=47';
-import { api, session } from './scores/session.js?v=47';
-import { unread } from './scores/unread.js?v=47';
-import { slideOpen, slideClose } from './slide.js?v=47';
-import { badge } from './badge.js?v=47';
-import { pushItem } from './push.js?v=47';
-import { crossedOut } from './scores/ui.js?v=47';
-import { calendar, slug } from './scores/scoring.js?v=47';
+import { canceled, weeks } from './scores/games.js?v=48';
+import { MEMBERS } from './scores/config.js?v=48';
+import { api, session } from './scores/session.js?v=48';
+import { unread } from './scores/unread.js?v=48';
+import { slideOpen, slideClose } from './slide.js?v=48';
+import { badge } from './badge.js?v=48';
+import { pushItem } from './push.js?v=48';
+import { crossedOut } from './scores/ui.js?v=48';
+import { calendar, slug } from './scores/scoring.js?v=48';
 
 const menu = document.getElementById('menu');
 let made = 0;
@@ -72,6 +72,7 @@ panel.append(
   ...branch('Scores', seasons.map((s) => branch(`Season ${s}`, calendar(weeks, canceled).filter((w) => w.season === s).map(weekLink)))),
   boxLink('Leaderboard', 'Leaderboard', 'leaderboard'),
   boxLink('Players', 'Players', 'players'),
+  boxLink('Badge Guide', 'Badge guide', 'guide'),
 );
 if (MEMBERS) panel.append(boxLink('Upload Scores', 'Upload scores', 'upload'), pushItem());
 menu.append(burger, panel);
