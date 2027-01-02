@@ -1,13 +1,13 @@
 // Profile photos: shows them beside names, and lets a player change their own.
-import { API, MEMBERS } from './config.js?v=43';
-import { slideOpen, slideClose } from '../slide.js?v=43';
-import { api, me, session } from './session.js?v=43';
+import { API, MEMBERS } from './config.js?v=44';
+import { slideOpen, slideClose } from '../slide.js?v=44';
+import { api, me, session } from './session.js?v=44';
 
-import { honorsOf } from './honors.js?v=43';
-import { setUploads } from './uploads.js?v=43';
-import { times } from './ui.js?v=43';
-import { shelf } from './shelf.js?v=43';
-import { celebrate, firstTime, joinClub, stack } from './turkey.js?v=43';
+import { honorsOf } from './honors.js?v=44';
+import { setUploads } from './uploads.js?v=44';
+import { times } from './ui.js?v=44';
+import { shelf } from './shelf.js?v=44';
+import { celebrate, firstTime, joinClub, stack } from './turkey.js?v=44';
 
 const SIZE = 384;
 export const enabled = !!API;

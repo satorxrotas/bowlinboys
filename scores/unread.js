@@ -1,8 +1,8 @@
 // Which board messages this player hasn't seen yet. Shared by the board and the home page bubble.
-import { weeks } from './games.js?v=43';
-import { MEDALS, medals } from './scoring.js?v=43';
-import { banners } from './holidays.js?v=43';
-import { me } from './session.js?v=43';
+import { weeks } from './games.js?v=44';
+import { MEDALS, medals } from './scoring.js?v=44';
+import { banners } from './holidays.js?v=44';
+import { me } from './session.js?v=44';
 
 const earned = medals(weeks);
 export const unlocked = (name, i) => !!earned.get(name)?.[i];

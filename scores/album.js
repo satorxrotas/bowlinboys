@@ -1,10 +1,10 @@
 // Photos from a week of bowling. Anyone signed in can add them; whoever added one can remove it.
-import { slideOpen, slideClose } from '../slide.js?v=43';
-import { weekKey } from './scoring.js?v=43';
-import { el } from './ui.js?v=43';
-import { avatar, loadPhotos } from './players.js?v=43';
-import { open, shrink, square } from './pictures.js?v=43';
-import { api, me } from './session.js?v=43';
+import { slideOpen, slideClose } from '../slide.js?v=44';
+import { weekKey } from './scoring.js?v=44';
+import { el } from './ui.js?v=44';
+import { avatar, loadPhotos } from './players.js?v=44';
+import { open, shrink, square } from './pictures.js?v=44';
+import { api, me } from './session.js?v=44';
 
 const CAPTAIN = 'Matt'; // can remove any photo, as in google/Code.gs
 const day = new Intl.DateTimeFormat(undefined, { month: 'long', day: 'numeric' });

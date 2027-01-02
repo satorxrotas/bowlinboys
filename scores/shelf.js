@@ -1,12 +1,12 @@
 // A player's trophy shelf: live streaks, how close the next milestones are, and every badge earned
-import { STATS, STREAKS, TITLES, honorsOf } from './honors.js?v=43';
-import { weeks } from './games.js?v=43';
-import { hundred } from './gold.js?v=43';
-import { MEDALS, medals } from './scoring.js?v=43';
-import { toggle } from './bubble.js?v=43';
-import { photosBy, sheetsBy } from './uploads.js?v=43';
-import { me } from './session.js?v=43';
-import { el, times } from './ui.js?v=43';
+import { STATS, STREAKS, TITLES, honorsOf } from './honors.js?v=44';
+import { weeks } from './games.js?v=44';
+import { hundred } from './gold.js?v=44';
+import { MEDALS, medals } from './scoring.js?v=44';
+import { toggle } from './bubble.js?v=44';
+import { photosBy, sheetsBy } from './uploads.js?v=44';
+import { me } from './session.js?v=44';
+import { el, times } from './ui.js?v=44';
 
 const won = medals(weeks);
 
@@ -24,7 +24,7 @@ const chip = (s, live) => el('li', { className: live ? `chip live ${s.id}` : 'ch
 
 // What it takes to earn each streak
 const TAKES = {
-  fire: 'Win 2 or more games in a row.', iron: 'Bowl every week of a season, for at least its first 4 weeks.', century: 'Bowl 100 or more, 3 or more games in a row.',
+  fire: 'Win 2 or more games in a row.', iron: 'Bowl every week of a season, for at least its first 4 weeks.', century: 'Bowl 100 or more, at least 2 games in a row.',
   clean: 'Make 4 or more strikes or spares in a row.', heating: 'Beat your last score 3 or more games in a row.',
   weeks: (s) => `Bowl ${TITLES.find(([, name]) => name === s.name)[0] || 3} or more weeks in a row.`,
 };

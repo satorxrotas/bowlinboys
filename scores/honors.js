@@ -1,7 +1,7 @@
 // Streaks, milestones and a secret, all worked out from the score sheets in games.js.
 // Levels follow a pattern that never ends, so there is always a next one.
-import { canceled, weeks } from './games.js?v=43';
-import { calendar, scoreLine } from './scoring.js?v=43';
+import { canceled, weeks } from './games.js?v=44';
+import { calendar, scoreLine } from './scoring.js?v=44';
 
 // A few hand-picked levels, then the same step forever
 const ladder = (first, step, top = Infinity) => (value) => {
@@ -28,7 +28,7 @@ export const TITLES = [[50, 'Immortal', '♾️'], [30, 'Landmark', '🗿'], [20
 export const STREAKS = [
   { id: 'fire', emoji: '🔥', name: 'On Fire', level: every(1), says: (n) => `won ${n} games in a row` },
   { id: 'iron', emoji: '🪨', name: 'Iron Man', level: ladder([4, 6, 8, 10], 2), says: (n) => `bowled all ${n} weeks of the season` },
-  { id: 'century', emoji: '💯', name: 'Century Club', level: every(5), says: (n) => `bowled 100 or more ${n} games in a row` },
+  { id: 'century', emoji: '💯', name: 'Century Club', level: ladder([2, 3, 5], 5), says: (n) => `bowled 100 or more ${n} games in a row` },
   { id: 'clean', emoji: '🧹', name: 'Clean Up', level: ladder([4], 1), says: (n) => `made ${n} strikes or spares in a row` },
   { id: 'heating', emoji: '📈', name: 'Heating Up', level: ladder([3], 1), says: (n) => `beat the last score ${n} games in a row` },
   { id: 'weeks', emoji: '📌', name: 'Regular', level: every(5), says: (n) => `bowled ${n} weeks in a row`, title: (n) => TITLES.find(([from]) => n >= from) },

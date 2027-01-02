@@ -1,11 +1,11 @@
-import { roster, weeks } from './games.js?v=43';
-import { MEDALS, medals, standings } from './scoring.js?v=43';
-import { photosBy, sheetsBy } from './uploads.js?v=43';
-import { el, escapeToClose, times } from './ui.js?v=43';
-import { avatar, everyone, hasPhoto, openProfile } from './players.js?v=43';
-import { MEMBERS } from './config.js?v=43';
-import { honorsOf } from './honors.js?v=43';
-import { guard, me, signOut } from './session.js?v=43';
+import { roster, weeks } from './games.js?v=44';
+import { MEDALS, medals, standings } from './scoring.js?v=44';
+import { photosBy, sheetsBy } from './uploads.js?v=44';
+import { el, escapeToClose, times } from './ui.js?v=44';
+import { avatar, everyone, hasPhoto, openProfile } from './players.js?v=44';
+import { MEMBERS } from './config.js?v=44';
+import { honorsOf } from './honors.js?v=44';
+import { guard, me, signOut } from './session.js?v=44';
 
 const list = document.getElementById('players');
 const won = medals(weeks);
