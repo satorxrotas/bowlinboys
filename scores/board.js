@@ -1,14 +1,14 @@
-import { MEDALS, shortName } from './scoring.js?v=36';
-import { el, escapeToClose } from './ui.js?v=36';
-import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=36';
-import { celebrate, firstTime } from './turkey.js?v=36';
-import { avatar, loadPhotos } from './players.js?v=36';
-import { badge } from '../badge.js?v=36';
-import { api, guard, me } from './session.js?v=36';
-import { birthdayLine, firstBirthday } from './birthday.js?v=36';
-import { bringToLife, launch, refuse } from './sticker.js?v=36';
-import { firstShow, newYearLine } from './newyear.js?v=36';
-import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=36';
+import { MEDALS, shortName } from './scoring.js?v=37';
+import { el, escapeToClose } from './ui.js?v=37';
+import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=37';
+import { celebrate, firstTime } from './turkey.js?v=37';
+import { avatar, loadPhotos } from './players.js?v=37';
+import { badge } from '../badge.js?v=37';
+import { api, guard, me } from './session.js?v=37';
+import { birthdayLine, firstBirthday } from './birthday.js?v=37';
+import { bringToLife, launch, refuse } from './sticker.js?v=37';
+import { firstShow, newYearLine } from './newyear.js?v=37';
+import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=37';
 
 const MARKED_SINCE = 1798808525000; // before this, every lone 🎳 counts as a sticker
 const REFRESH = 8000; // how often to look for new messages while the board is open
@@ -141,7 +141,7 @@ $('compose').addEventListener('submit', async (e) => {
   input.focus();
 });
 
-const TEASES = ['🦃 The rarest badge in the league. How to earn it is a secret.', '🦃 Nope. This one has to be earned on the lanes.', '🦃 Keep bowling. You’ll know when it happens.'];
+const TEASES = ['🦃 The rarest badge in the league.', '🦃 Nope. This one has to be earned on the lanes.', '🦃 Keep bowling. You’ll know when it happens.'];
 function stickers() {
   const { tease, open, shut } = stickersFor(me());
   const tile = (s, kind) => el('button', { type: 'button', className: `tile ${kind}` }, el('span', { className: s.gold ? 'goldbird' : '' }, s.emoji));
@@ -150,7 +150,7 @@ function stickers() {
   const mystery = tease && tile(tease, 'locked mystery');
   if (mystery) {
     mystery.title = 'A rare one';
-    mystery.setAttribute('aria-label', 'Turkey sticker, locked. How to earn it is a secret.');
+    mystery.setAttribute('aria-label', 'Turkey sticker, locked. The rarest badge in the league.');
     let asked = 0;
     mystery.addEventListener('click', () => { refuse(mystery); say(TEASES[asked++ % TEASES.length]); });
   }

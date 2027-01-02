@@ -1,9 +1,9 @@
-import { roster, canceled, weeks } from './games.js?v=36';
-import { calendar, scoreLine, slug, standings } from './scoring.js?v=36';
-import { circle, crossedOut, el, escapeToClose } from './ui.js?v=36';
-import { guard } from './session.js?v=36';
-import { album } from './album.js?v=36';
-import { avatar, enabled, everyone, playerButton } from './players.js?v=36';
+import { roster, canceled, weeks } from './games.js?v=37';
+import { calendar, scoreLine, slug, standings } from './scoring.js?v=37';
+import { circle, crossedOut, el, escapeToClose } from './ui.js?v=37';
+import { guard } from './session.js?v=37';
+import { album } from './album.js?v=37';
+import { avatar, enabled, everyone, playerButton } from './players.js?v=37';
 
 const spoken = { X: 'strike', '/': 'spare', '-': 'miss' };
 
