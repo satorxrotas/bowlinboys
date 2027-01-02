@@ -1,9 +1,10 @@
 // Which message board stickers a player has earned. Once earned, a sticker is theirs for good.
-// Ice Cold is private, so it never gets one. Turkeys are a secret, so they aren't listed until someone has one.
-import { STREAKS, TITLES, honorsOf } from './honors.js?v=35';
-import { MEDALS } from './scoring.js?v=35';
-import { photosBy, sheetsBy } from './uploads.js?v=35';
-import { unlocked } from './unread.js?v=35';
+// Ice Cold is private, so it never gets one.
+// The turkey sits first for everyone, locked, as a teaser: it never says how it's earned. The gold one isn't even hinted at.
+import { STREAKS, TITLES, honorsOf } from './honors.js?v=36';
+import { MEDALS } from './scoring.js?v=36';
+import { photosBy, sheetsBy } from './uploads.js?v=36';
+import { unlocked } from './unread.js?v=36';
 
 const HOW = {
   fire: 'winning 2 games in a row', iron: 'bowling the first 4 weeks of a season without a miss', century: 'bowling 100 or more 3 games in a row',
@@ -15,6 +16,8 @@ const MARK = '\u200b'; // an invisible mark tells a sticker apart from the same 
 
 // The medals go to the Google script as stickers; the rest as a marked message, so the script needs no change
 export const STICKERS = [
+  { emoji: '🦃', name: 'Turkey', rare: true, has: (name) => honorsOf(name).turkeys > 0 },
+  { emoji: '🦃', name: 'Gold turkey', secret: true, gold: true, has: (name) => honorsOf(name).turkeys >= 5 },
   { emoji: '🎳', name: 'Bowling', has: () => true },
   ...MEDALS.map((m, i) => ({ ...m, medal: true, has: (name) => unlocked(name, i) })),
   { emoji: '⭐', name: 'Star', how: 'bowling a 100 game', has: (name) => honorsOf(name).best >= 100 },
@@ -22,16 +25,14 @@ export const STICKERS = [
   ...[...TITLES].reverse().map(([from, name, emoji]) => ({ emoji, name, title: true, how: `bowling ${from || 3} weeks in a row`, has: (who) => record(who, 'weeks') >= (from || 3) })),
   { emoji: '📋', name: 'Score sheet', how: 'sending in a score sheet', has: (name) => sheetsBy(name) > 0 },
   { emoji: '📸', name: 'Camera', how: 'adding a photo to a week', has: (name) => photosBy(name) > 0 },
-  { emoji: '🦃', name: 'Turkey', secret: true, has: (name) => honorsOf(name).turkeys > 0 },
-  { emoji: '🦃', name: 'Gold turkey', secret: true, gold: true, has: (name) => honorsOf(name).turkeys >= 5 },
 ].map((s) => ({ ...s, text: s.emoji + MARK + (s.gold ? MARK : '') }));
 
-// Earned ones first, then what's left to go for. Only the next attendance title is shown.
+// The turkey, then the earned ones, then what's left to go for. Only the next attendance title is shown.
 export function stickersFor(name) {
   const open = STICKERS.filter((s) => s.has(name));
-  const shut = STICKERS.filter((s) => !s.has(name) && !s.secret);
+  const shut = STICKERS.filter((s) => !s.has(name) && !s.secret && !s.rare);
   const title = shut.find((s) => s.title);
-  return { open, shut: shut.filter((s) => !s.title || s === title) };
+  return { tease: STICKERS.find((s) => s.rare && !s.has(name)), open, shut: shut.filter((s) => !s.title || s === title) };
 }
 // The sticker a message holds, if it is one. Ice Cold was briefly a sticker, so old ones still show.
 const OLD = { emoji: '🧊', name: 'Ice', text: `🧊${MARK}` };

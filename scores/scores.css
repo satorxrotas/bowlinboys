@@ -200,6 +200,14 @@ h3 { margin: 0; font-weight: 400; }
 .tile:active { transform: scale(0.94); }
 @media (hover: hover) { .tile:not(.locked):hover { background: var(--fill-up); } }
 .locked { border: 1px dashed #77777d; background: none; color: rgb(255 255 255 / 0.45); filter: grayscale(1); }
+.mystery { position: relative; color: #fff; overflow: hidden; border: 1px solid rgb(255 206 112 / 0.75); filter: none; background: linear-gradient(140deg, #33260b, #15110a); }
+.mystery span { display: inline-block; filter: grayscale(1) sepia(0.45) brightness(0.95); }
+.mystery::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 38%, rgb(255 226 160 / 0.5) 50%, transparent 62%); transform: translateX(-100%); animation: glint 5s ease-in-out infinite; }
+@keyframes glint { 0%, 70% { transform: translateX(-100%); } 90%, 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .mystery::after { animation: none; } }
+.threex { position: absolute; left: 50%; top: -24px; display: flex !important; gap: 4px; margin-left: -37px; pointer-events: none; z-index: 2; filter: none !important; }
+.threex b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #fff; color: #000; font: 400 15px/1 "Marcellus", Georgia, serif; }
+.feather { position: absolute; left: 50%; top: 45%; font-style: normal; line-height: 1; pointer-events: none; z-index: 1; }
 #text { min-width: 0; height: 50px; padding: 0 20px; border: 1px solid var(--field); border-radius: 25px; background: var(--card); color: #fff; font: 19px/1 "Marcellus", Georgia, serif; }
 #text::placeholder { color: #adadad; opacity: 1; }
 #send { height: 50px; padding: 0 24px; border: 0; border-radius: 25px; background: #fff; color: #000; font: 18px/1 "Marcellus", Georgia, serif; cursor: pointer; }

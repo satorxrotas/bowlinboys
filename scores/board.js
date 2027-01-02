@@ -1,14 +1,14 @@
-import { MEDALS, shortName } from './scoring.js?v=35';
-import { el, escapeToClose } from './ui.js?v=35';
-import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=35';
-import { celebrate, firstTime } from './turkey.js?v=35';
-import { avatar, loadPhotos } from './players.js?v=35';
-import { badge } from '../badge.js?v=35';
-import { api, guard, me } from './session.js?v=35';
-import { birthdayLine, firstBirthday } from './birthday.js?v=35';
-import { bringToLife, launch } from './sticker.js?v=35';
-import { firstShow, newYearLine } from './newyear.js?v=35';
-import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=35';
+import { MEDALS, shortName } from './scoring.js?v=36';
+import { el, escapeToClose } from './ui.js?v=36';
+import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=36';
+import { celebrate, firstTime } from './turkey.js?v=36';
+import { avatar, loadPhotos } from './players.js?v=36';
+import { badge } from '../badge.js?v=36';
+import { api, guard, me } from './session.js?v=36';
+import { birthdayLine, firstBirthday } from './birthday.js?v=36';
+import { bringToLife, launch, refuse } from './sticker.js?v=36';
+import { firstShow, newYearLine } from './newyear.js?v=36';
+import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=36';
 
 const MARKED_SINCE = 1798808525000; // before this, every lone 🎳 counts as a sticker
 const REFRESH = 8000; // how often to look for new messages while the board is open
@@ -33,7 +33,7 @@ function line(m) {
   if (m.event === 'album') return el('li', { className: 'event' }, avatar(m.by), el('p', {}, `📸 ${m.by} added ${m.n > 1 ? `${m.n} photos` : 'a photo'} to ${shortName(m.week)}`), time);
   if (m.event === 'honor') return el('li', { className: 'event honor' }, avatar(m.who), el('p', {}, `${m.who} ${m.text}`), time);
   if (m.event === 'turkey') return turkeyLine(m, time);
-  const sticker = m.sticker ? STICKERS.find((x) => x.emoji === m.sticker) : stickerIn(m.text) ?? (m.text === '🎳' && m.at < MARKED_SINCE ? STICKERS[0] : null);
+  const sticker = m.sticker ? STICKERS.find((x) => x.emoji === m.sticker) : stickerIn(m.text) ?? (m.text === '🎳' && m.at < MARKED_SINCE ? STICKERS.find((x) => x.emoji === '🎳') : null);
   const body = sticker
     ? el('p', { className: sticker.gold ? 'sticker golden' : 'sticker', role: 'img', ariaLabel: `${sticker.name} sticker` }, el('span', {}, sticker.emoji))
     : el('p', { className: 'text' }, m.text);
@@ -141,12 +141,20 @@ $('compose').addEventListener('submit', async (e) => {
   input.focus();
 });
 
+const TEASES = ['🦃 The rarest badge in the league. How to earn it is a secret.', '🦃 Nope. This one has to be earned on the lanes.', '🦃 Keep bowling. You’ll know when it happens.'];
 function stickers() {
-  const { open, shut } = stickersFor(me());
+  const { tease, open, shut } = stickersFor(me());
   const tile = (s, kind) => el('button', { type: 'button', className: `tile ${kind}` }, el('span', { className: s.gold ? 'goldbird' : '' }, s.emoji));
   const row = $('stickers');
   const at = row.scrollLeft;
-  row.replaceChildren(...open.map((s) => {
+  const mystery = tease && tile(tease, 'locked mystery');
+  if (mystery) {
+    mystery.title = 'A rare one';
+    mystery.setAttribute('aria-label', 'Turkey sticker, locked. How to earn it is a secret.');
+    let asked = 0;
+    mystery.addEventListener('click', () => { refuse(mystery); say(TEASES[asked++ % TEASES.length]); });
+  }
+  row.replaceChildren(...(mystery ? [mystery] : []), ...open.map((s) => {
     const b = tile(s, '');
     b.title = s.name;
     b.setAttribute('aria-label', `Send ${s.name} sticker`);
