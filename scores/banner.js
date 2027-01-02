@@ -1,6 +1,6 @@
 // Holiday banners on the board: a card with the show playing in it, and a full-window one the first time
-import { el } from './ui.js?v=41';
-import { play } from './holidays.js?v=41';
+import { el } from './ui.js?v=42';
+import { play } from './holidays.js?v=42';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const canvas = () => { const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); return c; };

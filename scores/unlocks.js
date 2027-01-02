@@ -1,10 +1,10 @@
 // Which message board stickers a player has earned. Once earned, a sticker is theirs for good.
 // Ice Cold is private, so it never gets one.
 // The turkey sits first for everyone, locked, as a teaser: it never says how it's earned. The gold one isn't even hinted at.
-import { STREAKS, TITLES, honorsOf } from './honors.js?v=41';
-import { MEDALS } from './scoring.js?v=41';
-import { photosBy, sheetsBy } from './uploads.js?v=41';
-import { unlocked } from './unread.js?v=41';
+import { STREAKS, TITLES, honorsOf } from './honors.js?v=42';
+import { MEDALS } from './scoring.js?v=42';
+import { photosBy, sheetsBy } from './uploads.js?v=42';
+import { unlocked } from './unread.js?v=42';
 
 const HOW = {
   fire: 'winning 2 games in a row', iron: 'bowling the first 4 weeks of a season without a miss', century: 'bowling 100 or more 3 games in a row',

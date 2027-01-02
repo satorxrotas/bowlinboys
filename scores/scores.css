@@ -205,7 +205,7 @@ h3 { margin: 0; font-weight: 400; }
 .tile:active { transform: scale(0.94); }
 @media (hover: hover) { .tile:not(.locked):hover { background: var(--fill-up); } }
 .locked { border: 1px dashed #77777d; background: none; color: rgb(255 255 255 / 0.45); filter: grayscale(1); }
-.mystery { position: relative; color: #fff; overflow: hidden; border: 1px solid rgb(255 206 112 / 0.75); filter: none; background: linear-gradient(140deg, #33260b, #15110a); }
+.mystery { position: relative; color: #fff; overflow: hidden; border: 2px dotted #ffce70; filter: none; background: linear-gradient(140deg, #33260b, #15110a); }
 .mystery span { display: inline-block; filter: grayscale(1) sepia(0.45) brightness(0.95); }
 :is(.mystery, .locked.prize)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 38%, rgb(255 226 160 / 0.5) 50%, transparent 62%); transform: translateX(-100%); animation: glint 5s ease-in-out infinite; }
 .locked.prize::after { animation-delay: 0.3s; }

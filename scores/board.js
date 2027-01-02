@@ -1,15 +1,15 @@
-import { MEDALS, shortName } from './scoring.js?v=41';
-import { el, escapeToClose } from './ui.js?v=41';
-import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=41';
-import { celebrate, firstTime, joinClub } from './turkey.js?v=41';
-import { avatar, loadPhotos } from './players.js?v=41';
-import { badge } from '../badge.js?v=41';
-import { api, guard, me } from './session.js?v=41';
-import { birthdayLine, firstBirthday } from './birthday.js?v=41';
-import { hundred } from './gold.js?v=41';
-import { bringToLife, launch, refuse } from './sticker.js?v=41';
-import { firstHoliday, holidayLine } from './banner.js?v=41';
-import { markSeen, unlocked, visible } from './unread.js?v=41';
+import { MEDALS, shortName } from './scoring.js?v=42';
+import { el, escapeToClose } from './ui.js?v=42';
+import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=42';
+import { celebrate, firstTime, joinClub } from './turkey.js?v=42';
+import { avatar, loadPhotos } from './players.js?v=42';
+import { badge } from '../badge.js?v=42';
+import { api, guard, me } from './session.js?v=42';
+import { birthdayLine, firstBirthday } from './birthday.js?v=42';
+import { hundred } from './gold.js?v=42';
+import { bringToLife, launch, refuse } from './sticker.js?v=42';
+import { firstHoliday, holidayLine } from './banner.js?v=42';
+import { markSeen, unlocked, visible } from './unread.js?v=42';
 
 const MARKED_SINCE = 1798808525000; // before this, every lone 🎳 counts as a sticker
 const REFRESH = 8000; // how often to look for new messages while the board is open
