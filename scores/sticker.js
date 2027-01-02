@@ -1,7 +1,7 @@
 // Stickers come alive: the button launches the emoji, then it lands in the chat with a move of its own.
 // The same emoji typed into a message stays still, in a normal bubble.
-import { statue } from './champion.js?v=48';
-import { hundred } from './gold.js?v=48';
+import { statue } from './champion.js?v=49';
+import { hundred } from './gold.js?v=49';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SPRING = 'cubic-bezier(0.2, 1.5, 0.4, 1)';
 
@@ -76,17 +76,19 @@ MOVES['🏛️'] = { // rises out of the ground
   frames: [{ transform: 'translateY(34px) scale(1, 0)', opacity: 0 }, ...[2, -2, 2, -2, 2].map((x, i) => ({ transform: `translateX(${x}px) scale(1, ${0.15 + i * 0.2})`, opacity: 1, offset: 0.12 + i * 0.12 })), { transform: grow(1.08, 1.14), offset: 0.76 }, { transform: 'none' }],
   time: 1600, hit: 0.72, sparks: ['#ffffff', '#d9d2c3', '#a89f8c'], origin: '50% 100%',
 };
-MOVES['🛋️'] = { // flops down and settles in
-  frames: [{ transform: 'translateY(-90px) rotate(-14deg)', opacity: 0, easing: 'ease-in' }, { transform: grow(1.3, 0.62), opacity: 1, offset: 0.28 }, { transform: `translateY(-10px) ${grow(0.92, 1.14)}`, offset: 0.44 }, { transform: grow(1.14, 0.84), offset: 0.6 }, { transform: grow(0.97, 1.05), offset: 0.76 }, { transform: 'none' }],
-  time: 1400, hit: 0.28, sparks: ['#c9c9ce', '#ffffff', '#d98245'], origin: '50% 100%',
+MOVES['⚓'] = { // drops on its chain, hits the bottom hard, then sways to a stop
+  frames: [{ transform: 'translateY(-130px) rotate(10deg)', opacity: 0, easing: 'cubic-bezier(0.6, 0, 1, 0.7)' }, { transform: 'translateY(8px) scale(1.25, 0.85)', opacity: 1, offset: 0.28 }, { transform: 'translateY(-6px) rotate(-20deg) scale(1.1)', offset: 0.42 },
+    { transform: 'rotate(15deg) scale(1.06)', offset: 0.57 }, { transform: 'rotate(-9deg) scale(1.02)', offset: 0.72 }, { transform: 'rotate(4deg)', offset: 0.87 }, { transform: 'none' }],
+  time: 1700, hit: 0.28, sparks: ['#7cc7ff', '#ffffff', '#c3ccd8'], easing: 'ease-in-out', origin: '50% 0',
 };
 MOVES['🗿'] = { // slides in slowly, and looks at you
   frames: [{ transform: 'translateX(var(--from))', opacity: 0, easing: 'linear' }, { transform: 'translateX(0)', opacity: 1, offset: 0.5 }, { transform: 'translateX(0)', offset: 0.62 }, { transform: 'scale(1.5)', offset: 0.74 }, { transform: 'scale(1.5)', offset: 0.88 }, { transform: 'none' }],
   time: 2200, hit: 0.72, sparks: ['#8d8d93', '#c9c9ce', '#ffffff'],
 };
-MOVES['♾️'] = { // runs its own loop
-  frames: [...Array(25)].map((_, i) => { const a = (i / 24) * Math.PI * 2; return { transform: `translate(${Math.sin(a) * 44}px, ${Math.sin(a * 2) * 20}px) scale(${1 + Math.sin(a / 2) * 0.25})`, opacity: Math.min(1, i / 3) }; }),
-  time: 2000, hit: 0.96, sparks: ['#b98cff', '#ffffff', '#7cc7ff'], easing: 'linear',
+MOVES['🎖️'] = { // pinned on with a thump, stands tall, then turns once to catch the light
+  frames: [{ transform: 'perspective(500px) translateY(-30px) scale(2.6)', opacity: 0, easing: 'ease-in' }, { transform: 'perspective(500px) scale(0.86)', opacity: 1, offset: 0.2 }, { transform: 'perspective(500px) scale(1.1)', offset: 0.32 },
+    { transform: 'perspective(500px) translateY(-14px) scale(1.4) rotateY(0deg)', offset: 0.48 }, { transform: 'perspective(500px) translateY(-14px) scale(1.4) rotateY(360deg)', offset: 0.8 }, { transform: 'perspective(500px) scale(1) rotateY(360deg)' }],
+  time: 2200, hit: 0.72, sparks: ['#ffce70', '#ffffff', '#e0262f'], easing: 'ease-in-out', flash: '#fff, #ffce70 45%',
 };
 MOVES['📋'] = { // flips over to show the scores
   frames: [{ transform: 'perspective(400px) translateY(40px) rotateY(-540deg) scale(0.4)', opacity: 0, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }, { transform: 'perspective(400px) translateY(-10px) rotateY(0deg) scale(1.25)', opacity: 1, offset: 0.66 }, { transform: 'perspective(400px) translateY(0) rotateY(0deg) scale(0.96)', offset: 0.84 }, { transform: 'none' }],
