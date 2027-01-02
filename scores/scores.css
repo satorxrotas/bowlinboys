@@ -246,8 +246,12 @@ h3 { margin: 0; font-weight: 400; }
 .medal { display: inline-flex; align-items: center; gap: 2px; }
 .medal .times { font-size: 15px; color: #fff; }
 .chip .times { margin-left: auto; font-size: 24px; }
-.trophies { display: flex; flex-wrap: wrap; gap: 8px; }
-.trophies li { flex: 1 1 86px; display: grid; justify-items: center; gap: 7px; padding: 12px 6px 10px; border-radius: 18px; background: var(--fill); text-align: center; }
+.trophies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.trophies li { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 84px; padding: 12px 4px 10px; box-sizing: border-box; border-radius: 18px; background: var(--fill); text-align: center; }
+.trophies .rare { background: linear-gradient(140deg, #4a3408, #1c160a); box-shadow: inset 0 0 0 1px rgb(255 206 112 / 0.5); }
+.trophies .key { width: 24px; height: 24px; font-size: 16px; }
+.goldbird { filter: grayscale(1) sepia(1) saturate(7) hue-rotate(-6deg) brightness(1.25) contrast(1.05) drop-shadow(0 0 5px rgb(255 190 60 / 0.9)); }
+.shelf .none { margin: 0; font-size: 17px; color: #b9b9c0; }
 .shelf .trophies .icon { display: flex; align-items: center; gap: 4px; width: auto; }
 .trophies .times { font-size: 21px; }
 .trophies small { font-size: 14px; color: #b9b9c0; }
@@ -348,7 +352,7 @@ h3 { margin: 0; font-weight: 400; }
 .sheet:has(.avatar) .row { grid-template-columns: 136px 1fr 116px; }
 
 .profile {
-  width: min(380px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+  width: min(380px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: hidden auto;
   padding: 26px 28px 24px; color: #fff; background: var(--card); border: 1px solid var(--edge); border-radius: 30px; text-align: center;
   box-shadow: 0 24px 80px rgb(0 0 0 / 0.6);
 }

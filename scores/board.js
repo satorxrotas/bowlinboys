@@ -1,14 +1,14 @@
-import { MEDALS, shortName } from './scoring.js?v=33';
-import { el, escapeToClose } from './ui.js?v=33';
-import { STREAK_EMOJI, honorsOf } from './honors.js?v=33';
-import { celebrate, firstTime } from './turkey.js?v=33';
-import { avatar, loadPhotos } from './players.js?v=33';
-import { badge } from '../badge.js?v=33';
-import { api, guard, me } from './session.js?v=33';
-import { birthdayLine, firstBirthday } from './birthday.js?v=33';
-import { bringToLife, launch } from './sticker.js?v=33';
-import { firstShow, newYearLine } from './newyear.js?v=33';
-import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=33';
+import { MEDALS, shortName } from './scoring.js?v=34';
+import { el, escapeToClose } from './ui.js?v=34';
+import { STREAK_EMOJI, honorsOf } from './honors.js?v=34';
+import { celebrate, firstTime } from './turkey.js?v=34';
+import { avatar, loadPhotos } from './players.js?v=34';
+import { badge } from '../badge.js?v=34';
+import { api, guard, me } from './session.js?v=34';
+import { birthdayLine, firstBirthday } from './birthday.js?v=34';
+import { bringToLife, launch } from './sticker.js?v=34';
+import { firstShow, newYearLine } from './newyear.js?v=34';
+import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=34';
 
 // Stickers everyone has. Sent as a message holding just the emoji, so the Google script needs no change.
 // An invisible mark on the end tells it apart from the same emoji typed into a message.
