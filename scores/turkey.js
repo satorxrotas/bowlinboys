@@ -1,9 +1,9 @@
 // The badges a profile pic wears for good, stacked in its corner. Turkeys: every fifth one melts the stack into a gold turkey.
 // The 200 Club: a golden 💯 for each game of 200 or more. From the sixth on, it's one with a count.
 // Someone with both gets one of each with a count, so they never pile up too high.
-import { hundred } from './gold.js?v=49';
-import { sparks } from './sticker.js?v=49';
-import { times } from './ui.js?v=49';
+import { hundred } from './gold.js?v=50';
+import { sparks } from './sticker.js?v=50';
+import { times } from './ui.js?v=50';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const GOLD = ['#ffce70', '#fff3cf', '#ffb02e', '#ffffff'];

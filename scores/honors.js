@@ -1,7 +1,7 @@
 // Streaks, milestones and a secret, all worked out from the score sheets in games.js.
 // Levels follow a pattern that never ends, so there is always a next one.
-import { canceled, weeks } from './games.js?v=49';
-import { calendar, champions, scoreLine } from './scoring.js?v=49';
+import { canceled, weeks } from './games.js?v=50';
+import { calendar, champions, scoreLine } from './scoring.js?v=50';
 
 // A few hand-picked levels, then the same step forever
 const ladder = (first, step, top = Infinity) => (value) => {
@@ -23,7 +23,7 @@ export const STATS = [
 ];
 
 const every = (step) => ladder([step === 1 ? 2 : 3, step === 1 ? 3 : 5], step);
-export const TITLES = [[50, 'Veteran', '🎖️'], [30, 'Landmark', '🗿'], [20, 'Anchor', '⚓'], [10, 'Pillar', '🏛️'], [5, 'Lock', '🔒'], [0, 'Regular', '📌']];
+export const TITLES = [[100, 'Immortal', '♾️'], [50, 'Veteran', '🎖️'], [30, 'Landmark', '🗿'], [20, 'Anchor', '⚓'], [10, 'Pillar', '🏛️'], [5, 'Lock', '🔒'], [0, 'Regular', '📌']];
 // In the order they win the spot on a profile pic. Only one shows there at a time.
 export const STREAKS = [
   { id: 'fire', emoji: '🔥', name: 'On Fire', level: every(1), says: (n) => `won ${n} games in a row` },

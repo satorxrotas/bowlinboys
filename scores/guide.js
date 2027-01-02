@@ -1,15 +1,15 @@
 // The guide to every badge, and to the stickers on the message board. The levels and most of the wording come
 // from the same lists that hand them out, so the two can't disagree.
 // Left out on purpose: the turkeys and the Spirit of Ecstasy Trophy, which stay a surprise, and Ice Cold, which is private.
-import { STATS, STREAKS, TITLES } from './honors.js?v=49';
-import { MEDALS } from './scoring.js?v=49';
-import { ICON, PLACES, TAKES } from './shelf.js?v=49';
-import { STICKERS } from './unlocks.js?v=49';
-import { bringToLife, land } from './sticker.js?v=49';
-import { hundred } from './gold.js?v=49';
-import { guard } from './session.js?v=49';
-import { el, escapeToClose } from './ui.js?v=49';
-import './players.js?v=49'; // keeps photos and names fresh, like every other page
+import { STATS, STREAKS, TITLES } from './honors.js?v=50';
+import { MEDALS } from './scoring.js?v=50';
+import { ICON, PLACES, TAKES } from './shelf.js?v=50';
+import { STICKERS } from './unlocks.js?v=50';
+import { bringToLife, land } from './sticker.js?v=50';
+import { hundred } from './gold.js?v=50';
+import { guard } from './session.js?v=50';
+import { el, escapeToClose } from './ui.js?v=50';
+import './players.js?v=50'; // keeps photos and names fresh, like every other page
 
 const num = (n) => n.toLocaleString('en');
 
@@ -56,7 +56,7 @@ const MOVE = {
   '🎳': 'Rolls in and rattles the pins.', '🏆': 'Gets hoisted up high, then set down.', '🥈': 'Drops in and swings on its ribbon.', '🥉': 'Drops in and swings on its ribbon.',
   '⭐': 'Spins in and twinkles.', '🔥': 'Flares up.', '🪨': 'Drops like one.', '💯': 'Gets stamped down hard.', '🧹': 'Sweeps the lane.', '📈': 'Climbs in steps.',
   '📌': 'Flies in and sticks.', '🔒': 'Rattles, then clicks shut.', '🏛️': 'Rises out of the ground.', '⚓': 'Drops in, hits bottom and sways to a stop.', '🗿': 'Slides in slowly and looks at you.',
-  '🎖️': 'Gets pinned on, then catches the light.', '📋': 'Flips over to show the scores.', '📸': 'Lines up the shot, then flashes.',
+  '🎖️': 'Gets pinned on, then catches the light.', '♾️': 'Runs its own loop.', '📋': 'Flips over to show the scores.', '📸': 'Lines up the shot, then flashes.',
 };
 function stickerRow(s) {
   const node = el('button', { type: 'button', className: s.gold ? 'sticker golden hundred' : 'sticker', ariaLabel: `Play the ${s.name} sticker` }, s.gold ? hundred() : el('span', {}, s.emoji));

@@ -1,5 +1,5 @@
 // Holidays only: a show in the sky behind the chrome figure, for the whole day. The dates are in scores/holidays.js.
-import { play, today } from './scores/holidays.js?v=49';
+import { play, today } from './scores/holidays.js?v=50';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let sky, show, on;

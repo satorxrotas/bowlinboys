@@ -1,7 +1,7 @@
 // Stickers come alive: the button launches the emoji, then it lands in the chat with a move of its own.
 // The same emoji typed into a message stays still, in a normal bubble.
-import { statue } from './champion.js?v=49';
-import { hundred } from './gold.js?v=49';
+import { statue } from './champion.js?v=50';
+import { hundred } from './gold.js?v=50';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SPRING = 'cubic-bezier(0.2, 1.5, 0.4, 1)';
 
@@ -89,6 +89,10 @@ MOVES['🎖️'] = { // pinned on with a thump, stands tall, then turns once to 
   frames: [{ transform: 'perspective(500px) translateY(-30px) scale(2.6)', opacity: 0, easing: 'ease-in' }, { transform: 'perspective(500px) scale(0.86)', opacity: 1, offset: 0.2 }, { transform: 'perspective(500px) scale(1.1)', offset: 0.32 },
     { transform: 'perspective(500px) translateY(-14px) scale(1.4) rotateY(0deg)', offset: 0.48 }, { transform: 'perspective(500px) translateY(-14px) scale(1.4) rotateY(360deg)', offset: 0.8 }, { transform: 'perspective(500px) scale(1) rotateY(360deg)' }],
   time: 2200, hit: 0.72, sparks: ['#ffce70', '#ffffff', '#e0262f'], easing: 'ease-in-out', flash: '#fff, #ffce70 45%',
+};
+MOVES['♾️'] = { // runs its own loop
+  frames: [...Array(25)].map((_, i) => { const a = (i / 24) * Math.PI * 2; return { transform: `translate(${Math.sin(a) * 44}px, ${Math.sin(a * 2) * 20}px) scale(${1 + Math.sin(a / 2) * 0.25})`, opacity: Math.min(1, i / 3) }; }),
+  time: 2000, hit: 0.96, sparks: ['#b98cff', '#ffffff', '#7cc7ff'], easing: 'linear',
 };
 MOVES['📋'] = { // flips over to show the scores
   frames: [{ transform: 'perspective(400px) translateY(40px) rotateY(-540deg) scale(0.4)', opacity: 0, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }, { transform: 'perspective(400px) translateY(-10px) rotateY(0deg) scale(1.25)', opacity: 1, offset: 0.66 }, { transform: 'perspective(400px) translateY(0) rotateY(0deg) scale(0.96)', offset: 0.84 }, { transform: 'none' }],
