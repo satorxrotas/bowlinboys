@@ -1,15 +1,15 @@
 // The guide to every badge, and to the stickers on the message board. The levels and most of the wording come
 // from the same lists that hand them out, so the two can't disagree.
 // Left out on purpose: the turkeys and the Spirit of Ecstasy Trophy, which stay a surprise, and Ice Cold, which is private.
-import { STATS, STREAKS, TITLES } from './honors.js?v=50';
-import { MEDALS } from './scoring.js?v=50';
-import { ICON, PLACES, TAKES } from './shelf.js?v=50';
-import { STICKERS } from './unlocks.js?v=50';
-import { bringToLife, land } from './sticker.js?v=50';
-import { hundred } from './gold.js?v=50';
-import { guard } from './session.js?v=50';
-import { el, escapeToClose } from './ui.js?v=50';
-import './players.js?v=50'; // keeps photos and names fresh, like every other page
+import { STATS, STREAKS, TITLES } from './honors.js?v=51';
+import { MEDALS } from './scoring.js?v=51';
+import { ICON, PLACES, TAKES } from './shelf.js?v=51';
+import { STICKERS } from './unlocks.js?v=51';
+import { bringToLife, land } from './sticker.js?v=51';
+import { hundred } from './gold.js?v=51';
+import { guard } from './session.js?v=51';
+import { el, escapeToClose } from './ui.js?v=51';
+import './players.js?v=51'; // keeps photos and names fresh, like every other page
 
 const num = (n) => n.toLocaleString('en');
 
@@ -43,8 +43,8 @@ const badges = () => [
     STATS.map((s) => row(ICON[s.id]?.() ?? s.emoji, s.name, COUNTS[s.id], `Levels: ${levels(s.level)}`))),
   ...part('Streaks', 'While a streak is alive it shows on your profile pic, one at a time. Your best run stays on your profile after it ends.',
     STREAKS.filter((s) => typeof TAKES[s.id] === 'string').map((s) => row(s.emoji, s.name, TAKES[s.id], s.id === 'clean' ? 'All in the same game' : ''))),
-  ...part('Showing up', 'Bowl week after week and the name changes. Miss a week and it starts over. Canceled weeks don’t count against you.',
-    [...TITLES].reverse().map(([from, name, emoji]) => row(emoji, name, `Bowl ${from || 3} weeks in a row.`))),
+  ...part('Showing up', 'Counts every week you’ve ever bowled, and the name changes as you go. Missing a week costs nothing: you pick up where you left off.',
+    [...TITLES].reverse().map(([from, name, emoji]) => row(emoji, name, `Bowl ${from || 3} weeks in all.`))),
   ...part('Helping out', null, [
     row('📋', 'Scores sent', 'Send in the score sheet for a week.', 'Menu, then Upload Scores'),
     row('📸', 'Photos', 'Add a photo to a week of bowling.', 'At the bottom of any week’s scores'),

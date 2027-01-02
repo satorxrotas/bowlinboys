@@ -1,7 +1,7 @@
 // Streaks, milestones and a secret, all worked out from the score sheets in games.js.
 // Levels follow a pattern that never ends, so there is always a next one.
-import { canceled, weeks } from './games.js?v=50';
-import { calendar, champions, scoreLine } from './scoring.js?v=50';
+import { canceled, weeks } from './games.js?v=51';
+import { calendar, champions, scoreLine } from './scoring.js?v=51';
 
 // A few hand-picked levels, then the same step forever
 const ladder = (first, step, top = Infinity) => (value) => {
@@ -22,8 +22,9 @@ export const STATS = [
   { id: 'best', emoji: '⭐', name: 'Best game', level: ladder([100], 25, 300), says: (n) => (n === 300 ? 'a perfect 300 game' : `a ${n} game`) },
 ];
 
-const every = (step) => ladder([step === 1 ? 2 : 3, step === 1 ? 3 : 5], step);
+const every = (step) => ladder([2, 3], step);
 export const TITLES = [[100, 'Immortal', '♾️'], [50, 'Veteran', '🎖️'], [30, 'Landmark', '🗿'], [20, 'Anchor', '⚓'], [10, 'Pillar', '🏛️'], [5, 'Lock', '🔒'], [0, 'Regular', '📌']];
+// The last but one, weeks, isn't a streak: it's every week someone has ever bowled, so a missed week costs nothing.
 // In the order they win the spot on a profile pic. Only one shows there at a time.
 export const STREAKS = [
   { id: 'fire', emoji: '🔥', name: 'On Fire', level: every(1), says: (n) => `won ${n} games in a row` },
@@ -31,7 +32,7 @@ export const STREAKS = [
   { id: 'century', emoji: '💯', name: 'Century Club', level: ladder([2, 3, 5], 5), says: (n) => `bowled 100 or more ${n} games in a row` },
   { id: 'clean', emoji: '🧹', name: 'Clean Up', level: ladder([4], 1), says: (n) => `made ${n} strikes or spares in a row` },
   { id: 'heating', emoji: '📈', name: 'Heating Up', level: ladder([3], 1), says: (n) => `beat the last score ${n} games in a row` },
-  { id: 'weeks', emoji: '📌', name: 'Regular', level: every(5), says: (n) => `bowled ${n} weeks in a row`, title: (n) => TITLES.find(([from]) => n >= from) },
+  { id: 'weeks', emoji: '📌', name: 'Regular', level: ladder([3, 5, 10, 20, 30, 50, 100], 50), says: (n) => `bowled ${n} weeks in all`, title: (n) => TITLES.find(([from]) => n >= from) },
   { id: 'ice', emoji: '🧊', name: 'Ice Cold', level: ladder([8], 1, 10), says: (n) => `left ${n} open frames in one game` },
 ];
 const dress = (s, n) => { const t = s.title?.(s.level(n).reached); return { id: s.id, n, name: t ? t[1] : s.name, emoji: t ? t[2] : s.emoji, ...s.level(n), says: s.says(n) }; };
@@ -61,14 +62,12 @@ export function honors(some = weeks) {
     for (const name of here) {
       const p = get(name);
       set(p, 'clean', 0); set(p, 'ice', 0); // these two last until the next week someone bowls
-      set(p, 'weeks', p.lastNight === at - 1 && at ? p.now.weeks + 1 : 1);
-      p.lastNight = at;
+      set(p, 'weeks', (p.now.weeks ?? 0) + 1); // a running total, never reset
       if (p.season !== w.season) { p.season = w.season; p.inSeason = 0; }
       p.inSeason++;
     }
     const held = nights.slice(0, at + 1).filter((x) => x.season === w.season).length;
     for (const [name, p] of all) {
-      if (!here.has(name)) p.now.weeks = 0;
       set(p, 'iron', p.season === w.season && p.inSeason === held ? held : 0);
     }
     for (const game of w.games) {

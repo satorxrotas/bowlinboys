@@ -1,10 +1,10 @@
 // Which message board stickers a player has earned. Once earned, a sticker is theirs for good.
 // Ice Cold is private, so it never gets one.
 // The turkey sits first for everyone, locked, as a teaser: it never says how it's earned. The gold one isn't even hinted at.
-import { STREAKS, TITLES, honorsOf } from './honors.js?v=50';
-import { MEDALS } from './scoring.js?v=50';
-import { photosBy, sheetsBy } from './uploads.js?v=50';
-import { unlocked } from './unread.js?v=50';
+import { STREAKS, TITLES, honorsOf } from './honors.js?v=51';
+import { MEDALS } from './scoring.js?v=51';
+import { photosBy, sheetsBy } from './uploads.js?v=51';
+import { unlocked } from './unread.js?v=51';
 
 const HOW = {
   fire: 'winning 2 games in a row', iron: 'bowling the first 4 weeks of a season without a miss', century: 'bowling 100 or more 2 games in a row',
@@ -24,7 +24,7 @@ export const STICKERS = [
   ...MEDALS.map((m, i) => ({ ...m, medal: true, has: (name) => unlocked(name, i) })),
   { emoji: '⭐', name: 'Star', how: 'bowling a 100 game', has: (name) => honorsOf(name).best >= 100 },
   ...Object.keys(HOW).map((id) => ({ emoji: streak(id).emoji, name: streak(id).name, how: HOW[id], has: (name) => streak(id).level(record(name, id)).reached > 0 })),
-  ...[...TITLES].reverse().map(([from, name, emoji]) => ({ emoji, name, title: true, how: `bowling ${from || 3} weeks in a row`, has: (who) => record(who, 'weeks') >= (from || 3) })),
+  ...[...TITLES].reverse().map(([from, name, emoji]) => ({ emoji, name, title: true, how: `bowling ${from || 3} weeks in all`, has: (who) => record(who, 'weeks') >= (from || 3) })),
   { emoji: '📋', name: 'Score sheet', how: 'sending in a score sheet', has: (name) => sheetsBy(name) > 0 },
   { emoji: '📸', name: 'Camera', how: 'adding a photo to a week', has: (name) => photosBy(name) > 0 },
 ].map((s) => ({ ...s, text: s.emoji + MARK + (s.gold ? MARK : '') }));
