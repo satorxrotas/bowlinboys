@@ -1,14 +1,15 @@
-import { MEDALS, shortName } from './scoring.js?v=38';
-import { el, escapeToClose } from './ui.js?v=38';
-import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=38';
-import { celebrate, firstTime } from './turkey.js?v=38';
-import { avatar, loadPhotos } from './players.js?v=38';
-import { badge } from '../badge.js?v=38';
-import { api, guard, me } from './session.js?v=38';
-import { birthdayLine, firstBirthday } from './birthday.js?v=38';
-import { bringToLife, launch, refuse } from './sticker.js?v=38';
-import { firstHoliday, holidayLine } from './banner.js?v=38';
-import { markSeen, unlocked, visible } from './unread.js?v=38';
+import { MEDALS, shortName } from './scoring.js?v=39';
+import { el, escapeToClose } from './ui.js?v=39';
+import { stickerIn, stickersFor, STICKERS } from './unlocks.js?v=39';
+import { celebrate, firstTime, joinClub } from './turkey.js?v=39';
+import { avatar, loadPhotos } from './players.js?v=39';
+import { badge } from '../badge.js?v=39';
+import { api, guard, me } from './session.js?v=39';
+import { birthdayLine, firstBirthday } from './birthday.js?v=39';
+import { hundred } from './gold.js?v=39';
+import { bringToLife, launch, refuse } from './sticker.js?v=39';
+import { firstHoliday, holidayLine } from './banner.js?v=39';
+import { markSeen, unlocked, visible } from './unread.js?v=39';
 
 const MARKED_SINCE = 1798808525000; // before this, every lone 🎳 counts as a sticker
 const REFRESH = 8000; // how often to look for new messages while the board is open
@@ -32,29 +33,32 @@ function line(m) {
   if (m.event === 'sheet') return el('li', { className: 'event' }, avatar(m.by), el('p', {}, `📋 ${m.by} sent in the ${shortName(m.week)} scores`), time);
   if (m.event === 'album') return el('li', { className: 'event' }, avatar(m.by), el('p', {}, `📸 ${m.by} added ${m.n > 1 ? `${m.n} photos` : 'a photo'} to ${shortName(m.week)}`), time);
   if (m.event === 'honor') return el('li', { className: 'event honor' }, avatar(m.who), el('p', {}, `${m.who} ${m.text}`), time);
-  if (m.event === 'turkey') return turkeyLine(m, time);
+  if (m.event === 'turkey' || m.event === 'club') return turkeyLine(m, time);
   const sticker = m.sticker ? STICKERS.find((x) => x.emoji === m.sticker) : stickerIn(m.text) ?? (m.text === '🎳' && m.at < MARKED_SINCE ? STICKERS.find((x) => x.emoji === '🎳') : null);
   const body = sticker
-    ? el('p', { className: sticker.gold ? 'sticker golden' : 'sticker', role: 'img', ariaLabel: `${sticker.name} sticker` }, el('span', {}, sticker.emoji))
+    ? el('p', { className: sticker.gold ? `sticker golden${sticker.emoji === '💯' ? ' hundred' : ''}` : 'sticker', role: 'img', ariaLabel: `${sticker.name} sticker` }, face(sticker))
     : el('p', { className: 'text' }, m.text);
   if (sticker) bringToLife(body, m.id);
   return el('li', { className: m.by === me() ? 'mine' : '' }, avatar(m.by),
     el('div', { className: 'said' }, el('div', { className: 'by' }, el('strong', {}, m.by), time), body));
 }
 
-// The secret badge's moment. Plays the first time it's on screen, and again when tapped.
+// A turkey's moment, or a new golden 💯. Plays the first time it's on screen, and again when tapped.
 const turkeyLines = new Map();
 function turkeyLine(m, time) {
   if (turkeyLines.has(m.id)) return turkeyLines.get(m.id);
-  const gold = m.n % 5 === 0;
-  const pic = avatar(m.who, m.n);
-  const button = el('button', { type: 'button', className: gold ? 'unlocked gold' : 'unlocked' }, pic, el('strong', {}, `${m.who} unlocked ${gold ? 'gold' : 'something'}`));
-  button.addEventListener('click', () => celebrate(pic, m.n));
+  const club = m.event === 'club';
+  const gold = club || m.n % 5 === 0;
+  const pic = avatar(m.who, club ? { turkeys: 0, clubs: m.n } : { turkeys: m.n, clubs: 0 });
+  const says = club ? (m.n > 1 ? `${m.who}: 200 Club ×${m.n}` : `${m.who} joined the 200 Club`) : `${m.who} unlocked ${gold ? 'gold' : 'something'}`;
+  const play = () => (club ? joinClub(pic) : celebrate(pic, m.n));
+  const button = el('button', { type: 'button', className: gold ? 'unlocked gold' : 'unlocked' }, pic, el('strong', {}, says));
+  button.addEventListener('click', play);
   const item = el('li', { className: 'event newyear' }, button, time);
   const watch = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     watch.disconnect();
-    if (m.preview || firstTime(m.who, `post-${m.n}`)) setTimeout(() => celebrate(pic, m.n), 700);
+    if (m.preview || firstTime(m.who, `post-${club ? 'club-' : ''}${m.n}`)) setTimeout(play, 700);
   }, { threshold: 0.7 });
   watch.observe(button);
   turkeyLines.set(m.id, item);
@@ -140,9 +144,11 @@ $('compose').addEventListener('submit', async (e) => {
 });
 
 const TEASES = ['🦃 The rarest badge in the league.', '🦃 Nope. This one has to be earned on the lanes.', '🦃 Keep bowling. You’ll know when it happens.'];
+const face = (s) => (shiny(s) === 'gold100' ? hundred() : el('span', { className: s.gold ? 'goldbird' : '' }, s.emoji));
+const shiny = (s) => (s.gold ? (s.emoji === '💯' ? 'gold100' : 'goldbird') : '');
 function stickers() {
   const { tease, open, shut } = stickersFor(me());
-  const tile = (s, kind) => el('button', { type: 'button', className: `tile ${kind}` }, el('span', { className: s.gold ? 'goldbird' : '' }, s.emoji));
+  const tile = (s, kind) => el('button', { type: 'button', className: `tile ${kind}` }, face(s));
   const row = $('stickers');
   const at = row.scrollLeft;
   const mystery = tease && tile(tease, 'locked mystery');
@@ -156,13 +162,13 @@ function stickers() {
     const b = tile(s, '');
     b.title = s.name;
     b.setAttribute('aria-label', `Send ${s.name} sticker`);
-    b.addEventListener('click', () => { if (!busy) launch(b, s.emoji, s.gold); post(s.medal ? { sticker: s.emoji } : { text: s.text }); });
+    b.addEventListener('click', () => { if (!busy) launch(b, s.emoji, shiny(s)); post(s.medal ? { sticker: s.emoji } : { text: s.text }); });
     return b;
   }), ...shut.map((s) => {
-    const b = tile(s, 'locked');
+    const b = tile(s, s.prize ? 'locked prize' : 'locked');
     b.title = `Unlocks by ${s.how}`;
     b.setAttribute('aria-label', `${s.name} sticker, locked. Unlocks by ${s.how}.`);
-    b.addEventListener('click', () => say(`${s.emoji} unlocks by ${s.how}.`));
+    b.addEventListener('click', () => say(s.prize ? `The golden 💯 unlocks by ${s.how}.` : `${s.emoji} unlocks by ${s.how}.`));
     return b;
   }));
   row.scrollLeft = at;

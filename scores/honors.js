@@ -1,7 +1,7 @@
 // Streaks, milestones and a secret, all worked out from the score sheets in games.js.
 // Levels follow a pattern that never ends, so there is always a next one.
-import { canceled, weeks } from './games.js?v=38';
-import { calendar, scoreLine } from './scoring.js?v=38';
+import { canceled, weeks } from './games.js?v=39';
+import { calendar, scoreLine } from './scoring.js?v=39';
 
 // A few hand-picked levels, then the same step forever
 const ladder = (first, step, top = Infinity) => (value) => {
@@ -52,7 +52,7 @@ export function honors(some = weeks) {
   const nights = calendar(some, canceled).filter((w) => !w.canceled);
   const all = new Map();
   const get = (name) => {
-    if (!all.has(name)) all.set(name, { pins: 0, strikes: 0, spares: 0, best: 0, turkeys: 0, now: {}, record: {} });
+    if (!all.has(name)) all.set(name, { pins: 0, strikes: 0, spares: 0, best: 0, turkeys: 0, clubs: 0, now: {}, record: {} });
     return all.get(name);
   };
   const set = (p, id, n) => { p.now[id] = n; p.record[id] = Math.max(p.record[id] ?? 0, n); };
@@ -81,6 +81,7 @@ export function honors(some = weeks) {
         set(p, 'clean', Math.max(p.now.clean, longest(r.frames.map(marked))));
         if (!r.complete) continue; // an unfinished game neither helps nor breaks a score streak
         p.best = Math.max(p.best, r.total);
+        if (r.total >= 200) p.clubs++; // the 200 Club, one golden 💯 for every game
         set(p, 'ice', Math.max(p.now.ice, r.frames.filter((f) => !marked(f)).length));
         set(p, 'century', r.total >= 100 ? (p.now.century ?? 0) + 1 : 0);
         set(p, 'fire', r.total === top ? (p.now.fire ?? 0) + 1 : 0);
@@ -101,4 +102,4 @@ export function honors(some = weeks) {
 }
 
 const today = honors();
-export const honorsOf = (name) => today.get(name) ?? { pins: 0, strikes: 0, spares: 0, best: 0, turkeys: 0, now: {}, record: {}, live: [], past: [], cold: null };
+export const honorsOf = (name) => today.get(name) ?? { pins: 0, strikes: 0, spares: 0, best: 0, turkeys: 0, clubs: 0, now: {}, record: {}, live: [], past: [], cold: null };

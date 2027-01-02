@@ -1,10 +1,11 @@
 // A player's trophy shelf: live streaks, how close the next milestones are, and every badge earned
-import { STATS, STREAKS, honorsOf } from './honors.js?v=38';
-import { weeks } from './games.js?v=38';
-import { MEDALS, medals } from './scoring.js?v=38';
-import { photosBy, sheetsBy } from './uploads.js?v=38';
-import { me } from './session.js?v=38';
-import { el, times } from './ui.js?v=38';
+import { STATS, STREAKS, honorsOf } from './honors.js?v=39';
+import { weeks } from './games.js?v=39';
+import { hundred } from './gold.js?v=39';
+import { MEDALS, medals } from './scoring.js?v=39';
+import { photosBy, sheetsBy } from './uploads.js?v=39';
+import { me } from './session.js?v=39';
+import { el, times } from './ui.js?v=39';
 
 const won = medals(weeks);
 
@@ -27,6 +28,7 @@ function earned(name, p) {
   const gold = Math.floor(p.turkeys / 5); // only ever mentioned once someone has one
   if (gold) tiles.push(tile(el('span', { className: 'goldbird' }, '🦃'), 'Gold turkey', gold, 'rare'));
   if (p.turkeys % 5) tiles.push(tile('🦃', 'Turkey', p.turkeys % 5, 'rare'));
+  if (p.clubs) tiles.push(tile(hundred(), '200 Club', p.clubs, 'rare'));
   const places = won.get(name) ?? [];
   ['Games won', '2nd place', '3rd place'].forEach((label, i) => { if (places[i]) tiles.push(tile(MEDALS[i].emoji, label, places[i])); });
   for (const s of STATS) {

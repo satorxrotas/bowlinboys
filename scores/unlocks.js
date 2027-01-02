@@ -1,10 +1,10 @@
 // Which message board stickers a player has earned. Once earned, a sticker is theirs for good.
 // Ice Cold is private, so it never gets one.
 // The turkey sits first for everyone, locked, as a teaser: it never says how it's earned. The gold one isn't even hinted at.
-import { STREAKS, TITLES, honorsOf } from './honors.js?v=38';
-import { MEDALS } from './scoring.js?v=38';
-import { photosBy, sheetsBy } from './uploads.js?v=38';
-import { unlocked } from './unread.js?v=38';
+import { STREAKS, TITLES, honorsOf } from './honors.js?v=39';
+import { MEDALS } from './scoring.js?v=39';
+import { photosBy, sheetsBy } from './uploads.js?v=39';
+import { unlocked } from './unread.js?v=39';
 
 const HOW = {
   fire: 'winning 2 games in a row', iron: 'bowling the first 4 weeks of a season without a miss', century: 'bowling 100 or more 3 games in a row',
@@ -18,6 +18,7 @@ const MARK = '\u200b'; // an invisible mark tells a sticker apart from the same 
 export const STICKERS = [
   { emoji: '🦃', name: 'Turkey', rare: true, has: (name) => honorsOf(name).turkeys > 0 },
   { emoji: '🦃', name: 'Gold turkey', secret: true, gold: true, has: (name) => honorsOf(name).turkeys >= 5 },
+  { emoji: '💯', name: '200 Club', prize: true, gold: true, how: 'bowling a 200 game', has: (name) => honorsOf(name).clubs > 0 },
   { emoji: '🎳', name: 'Bowling', has: () => true },
   ...MEDALS.map((m, i) => ({ ...m, medal: true, has: (name) => unlocked(name, i) })),
   { emoji: '⭐', name: 'Star', how: 'bowling a 100 game', has: (name) => honorsOf(name).best >= 100 },

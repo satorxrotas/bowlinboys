@@ -26,7 +26,7 @@ export const today = () => sample[0] ?? dates().find((h) => Date.now() >= h.at &
 export const banners = () => [...dates(), ...sample].filter((h) => h.at <= Date.now()).map((h) => ({ ...h, event: 'holiday', by: '' }));
 // The right show for a canvas. Loaded only when it's needed.
 export async function play(canvas, show, size) {
-  if (show === 'spooky') return (await import('./spooky.js?v=38')).spooky(canvas, size);
-  const { fireworks } = await import('./fireworks.js?v=38');
+  if (show === 'spooky') return (await import('./spooky.js?v=39')).spooky(canvas, size);
+  const { fireworks } = await import('./fireworks.js?v=39');
   return fireworks(canvas, { sky: { every: 620, sparks: 90 }, card: { every: 620, sparks: 60 }, full: { every: 360, sparks: 110 } }[size]);
 }

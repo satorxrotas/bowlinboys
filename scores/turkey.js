@@ -1,23 +1,57 @@
-// The secret badge. Turkeys stack up beside a profile pic; every fifth one melts the stack into a gold turkey.
-import { sparks } from './sticker.js?v=38';
+// The badges a profile pic wears for good, stacked in its corner. Turkeys: every fifth one melts the stack into a gold turkey.
+// The 200 Club: a golden 💯 for each game of 200 or more. From the sixth on, it's one with a count.
+// Someone with both gets one of each with a count, so they never pile up too high.
+import { hundred } from './gold.js?v=39';
+import { sparks } from './sticker.js?v=39';
+import { times } from './ui.js?v=39';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const GOLD = ['#ffce70', '#fff3cf', '#ffb02e', '#ffffff'];
 
-export function stack(n) {
+const CLUB = 'club';
+export function stack(turkeys, clubs = 0) {
   const box = document.createElement('span');
-  box.className = 'turkeys';
-  const gold = Math.floor(n / 5);
-  const shown = [...Array(Math.min(gold, 3)).fill('gold'), ...Array(n % 5).fill('')]; // gold ones sit at the bottom
-  shown.forEach((kind, i) => {
-    const t = document.createElement('b');
-    t.className = kind;
-    t.textContent = '🦃';
-    t.style.setProperty('--i', i);
-    t.style.setProperty('--odd', i % 2);
-    box.append(t);
+  const gold = Math.floor(turkeys / 5), both = turkeys && clubs;
+  box.className = both ? 'turkeys both' : 'turkeys';
+  // [kind, count]: gold turkeys sit at the bottom
+  const shown = both ? [['gold', gold], ['', turkeys % 5], [CLUB, clubs]].filter(([, n]) => n)
+    : clubs > 5 ? [[CLUB, clubs]]
+      : clubs ? Array(clubs).fill([CLUB, 1])
+        : [...Array(Math.min(gold, 3)).fill(['gold', 1]), ...Array(turkeys % 5).fill(['', 1])];
+  shown.forEach(([kind, n], i) => {
+    const t = kind === CLUB ? hundred('b', CLUB) : document.createElement('b');
+    if (kind !== CLUB) { t.className = kind; t.textContent = '🦃'; }
+    const many = times(n);
+    for (const x of [t, many].filter(Boolean)) {
+      x.style.setProperty('--i', i);
+      x.style.setProperty('--odd', i % 2);
+      box.append(x);
+    }
   });
   return box;
+}
+
+// A golden 💯 spins down like a coin, lands big, then takes its place
+export async function joinClub(pic) {
+  const coin = [...pic.querySelectorAll('.club')].pop();
+  if (calm.matches || !coin || pic.dataset.busy) return;
+  pic.dataset.busy = '1';
+  const size = pic.offsetWidth, from = coin.getBoundingClientRect(), to = pic.getBoundingClientRect();
+  const x = to.left + to.width / 2 - from.left - from.width / 2, y = to.top + to.height / 2 - from.top - from.height / 2;
+  const at = (up, turn, scale) => `perspective(600px) translate(${x}px, ${y - up * size}px) rotateY(${turn}deg) scale(${scale})`;
+  const a = coin.animate([
+    { transform: at(0.9, 0, 0.8), opacity: 0, easing: 'ease-in' }, { transform: at(0.7, 300, 1.4), opacity: 1, offset: 0.12 },
+    { transform: at(0, 1080, 2.3), offset: 0.42 }, { transform: at(0, 1080, 1.9), offset: 0.5 }, { transform: at(0, 1080, 2.15), offset: 0.6 },
+    { transform: at(0, 1080, 2.1), offset: 0.74, easing: 'ease-in-out' }, { transform: 'perspective(600px) translate(0, 0) rotateY(1080deg) scale(1)' }], { duration: 2400 });
+  setTimeout(() => { sparks(pic, GOLD, size / 60); sparks(pic, GOLD, size / 95); shine(pic); }, 1000);
+  await a.finished.catch(() => {});
+  delete pic.dataset.busy;
+}
+function shine(pic) {
+  const flash = document.createElement('i');
+  flash.className = 'flash';
+  pic.append(flash);
+  flash.animate([{ transform: 'scale(0.3)', opacity: 1 }, { transform: 'scale(1.7)', opacity: 0 }], { duration: 700, easing: 'ease-out' }).finished.catch(() => {}).then(() => flash.remove());
 }
 
 // Plays on any profile pic that wears turkeys: the newest one struts in, or five become gold
@@ -26,7 +60,8 @@ export async function celebrate(pic, n) {
   if (calm.matches || !box || !n || pic.dataset.busy) return;
   pic.dataset.busy = '1';
   const size = pic.offsetWidth;
-  const birds = [...box.children];
+  const birds = [...box.querySelectorAll(n % 5 ? 'b:not(.club):not(.gold)' : 'b.gold')];
+  if (!birds.length) { delete pic.dataset.busy; return; }
   const done = (a) => a.finished.catch(() => {});
   if (n % 5) {
     const bird = birds[birds.length - 1];
@@ -56,10 +91,7 @@ export async function celebrate(pic, n) {
     await Promise.all(ring.map(done));
     pic.querySelectorAll('.orbit').forEach((t) => t.remove());
     sparks(pic, GOLD, size / 60); sparks(pic, GOLD, size / 95);
-    const flash = document.createElement('i');
-    flash.className = 'flash';
-    pic.append(flash);
-    done(flash.animate([{ transform: 'scale(0.3)', opacity: 1 }, { transform: 'scale(1.7)', opacity: 0 }], { duration: 700, easing: 'ease-out' })).then(() => flash.remove());
+    shine(pic);
     // the gold turkey is born in the middle, then takes its place
     gold.style.opacity = '';
     const from = gold.getBoundingClientRect(), to = pic.getBoundingClientRect();

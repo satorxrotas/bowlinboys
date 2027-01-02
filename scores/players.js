@@ -1,13 +1,13 @@
 // Profile photos: shows them beside names, and lets a player change their own.
-import { API, MEMBERS } from './config.js?v=38';
-import { slideOpen, slideClose } from '../slide.js?v=38';
-import { api, me, session } from './session.js?v=38';
+import { API, MEMBERS } from './config.js?v=39';
+import { slideOpen, slideClose } from '../slide.js?v=39';
+import { api, me, session } from './session.js?v=39';
 
-import { honorsOf } from './honors.js?v=38';
-import { setUploads } from './uploads.js?v=38';
-import { times } from './ui.js?v=38';
-import { shelf } from './shelf.js?v=38';
-import { celebrate, firstTime, stack } from './turkey.js?v=38';
+import { honorsOf } from './honors.js?v=39';
+import { setUploads } from './uploads.js?v=39';
+import { times } from './ui.js?v=39';
+import { shelf } from './shelf.js?v=39';
+import { celebrate, firstTime, joinClub, stack } from './turkey.js?v=39';
 
 const SIZE = 384;
 export const enabled = !!API;
@@ -31,10 +31,10 @@ function paint(node) {
   node.style.backgroundImage = photos[id] ? `url("${photos[id]}")` : '';
   adorn(node);
 }
-// What a pic wears: turkeys for good, and a ring and badge for as long as a streak lasts
+// What a pic wears: turkeys and golden 💯s for good, and a ring and badge for as long as a streak lasts
 function adorn(node) {
   const p = honorsOf(node.dataset.name);
-  const turkeys = Number(node.dataset.turkeys ?? p.turkeys);
+  const turkeys = Number(node.dataset.turkeys ?? p.turkeys), clubs = Number(node.dataset.clubs ?? p.clubs);
   const [streak] = p.live;
   if (streak) {
     node.dataset.streak = streak.id;
@@ -45,17 +45,17 @@ function adorn(node) {
     node.append(b);
     if (many) node.append(many);
   }
-  if (turkeys) node.append(stack(turkeys));
+  if (turkeys || clubs) node.append(stack(turkeys, clubs));
 }
 const repaint = () => document.querySelectorAll('.avatar').forEach(paint);
 
 export const hasPhoto = (name) => !!photos[idOf(name)];
 
-export function avatar(name, turkeys) {
+export function avatar(name, wears = {}) { // wears: { turkeys, clubs } to show a moment as it was
   const node = document.createElement('span');
   node.className = 'avatar';
   node.dataset.name = name;
-  if (turkeys) node.dataset.turkeys = turkeys;
+  Object.assign(node.dataset, wears);
   node.setAttribute('aria-hidden', 'true');
   paint(node);
   return node;
@@ -119,8 +119,9 @@ export function openProfile(name) {
   face.dataset.name = name;
   paint(face);
   dialog.append(shelf(name));
-  const { turkeys } = honorsOf(name);
-  if (turkeys && firstTime(name, turkeys)) setTimeout(() => celebrate(face, turkeys), 800);
+  const { turkeys, clubs } = honorsOf(name);
+  const bird = turkeys && firstTime(name, turkeys), club = clubs && firstTime(name, `club-${clubs}`);
+  setTimeout(async () => { if (bird) await celebrate(face, turkeys); if (club) await joinClub(face); }, 800);
 
   const span = () => Math.min(image.naturalWidth, image.naturalHeight) / zoom.value; // crop width in photo pixels
   function draw() {

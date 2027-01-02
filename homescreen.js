@@ -1,6 +1,6 @@
 // After signing in on an iPhone: how to put the site on the Home Screen.
 // Shown once per device, and never when already opened from the Home Screen icon.
-import { slideOpen, slideClose } from './slide.js?v=38';
+import { slideOpen, slideClose } from './slide.js?v=39';
 
 const KEEP = 'bowlinboys-homescreen';
 const SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 2.5l4 4M8.5 10H6v11h12V10h-2.5"/></svg>';

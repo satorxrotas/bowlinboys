@@ -1,14 +1,14 @@
 // Home page menu, behind the hamburger: Scores > Season > Week, Leaderboard, Players.
 // Built from scores/games.js, so new weeks appear by themselves.
-import { canceled, weeks } from './scores/games.js?v=38';
-import { MEMBERS } from './scores/config.js?v=38';
-import { api, session } from './scores/session.js?v=38';
-import { unread } from './scores/unread.js?v=38';
-import { slideOpen, slideClose } from './slide.js?v=38';
-import { badge } from './badge.js?v=38';
-import { pushItem } from './push.js?v=38';
-import { crossedOut } from './scores/ui.js?v=38';
-import { calendar, slug } from './scores/scoring.js?v=38';
+import { canceled, weeks } from './scores/games.js?v=39';
+import { MEMBERS } from './scores/config.js?v=39';
+import { api, session } from './scores/session.js?v=39';
+import { unread } from './scores/unread.js?v=39';
+import { slideOpen, slideClose } from './slide.js?v=39';
+import { badge } from './badge.js?v=39';
+import { pushItem } from './push.js?v=39';
+import { crossedOut } from './scores/ui.js?v=39';
+import { calendar, slug } from './scores/scoring.js?v=39';
 
 const menu = document.getElementById('menu');
 let made = 0;

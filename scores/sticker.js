@@ -1,5 +1,6 @@
 // Stickers come alive: the button launches the emoji, then it lands in the chat with a move of its own.
 // The same emoji typed into a message stays still, in a normal bubble.
+import { hundred } from './gold.js?v=39';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SPRING = 'cubic-bezier(0.2, 1.5, 0.4, 1)';
 
@@ -97,11 +98,16 @@ MOVES['📸'] = { // lines up the shot, then the flash goes off
 const strut = [{ transform: 'translateX(var(--from)) rotate(0)', opacity: 0 }, ...[0.78, 0.56, 0.36, 0.18, 0].map((far, i) => ({ transform: `translate(calc(var(--from) * ${far}), ${i % 2 ? 0 : -14}px) rotate(${i % 2 ? 13 : -13}deg)`, opacity: 1, offset: 0.12 + i * 0.12 }))];
 MOVES['🦃'] = { // struts in and puffs up
   frames: [...strut, { transform: 'scale(1.5) rotate(0)', offset: 0.76 }, { transform: 'scale(0.94)', offset: 0.9 }, { transform: 'none' }],
-  time: 1900, hit: 0.72, sparks: ['#d98245', '#e0262f', '#ffce70'], easing: 'ease-in-out', flash: '#fff, #ffce70 45%', show: true,
+  time: 1900, hit: 0.72, sparks: ['#d98245', '#e0262f', '#ffce70'], easing: 'ease-in-out', flash: '#fff, #ffce70 45%', show: 'XXX',
 };
-MOVES.gold = { // struts in, spins, and shines
+MOVES['gold🦃'] = { // struts in, spins, and shines
   frames: [...strut, { transform: 'translateY(-16px) scale(1.6) rotate(360deg)', offset: 0.8 }, { transform: 'scale(0.94) rotate(360deg)', offset: 0.92 }, { transform: 'rotate(360deg)' }],
-  time: 2300, hit: 0.76, sparks: ['#ffce70', '#fff3cf', '#ffb02e', '#ffffff'], easing: 'ease-in-out', flash: '#fff, #ffce70 45%', show: true,
+  time: 2300, hit: 0.76, sparks: ['#ffce70', '#fff3cf', '#ffb02e', '#ffffff'], easing: 'ease-in-out', flash: '#fff, #ffce70 45%', show: 'XXX',
+};
+MOVES['gold💯'] = { // tossed up like a coin, then slams down
+  frames: [{ transform: 'perspective(500px) translateY(20px) rotateY(0) scale(0.4)', opacity: 0, easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' }, { transform: 'perspective(500px) translateY(-84px) rotateY(900deg) scale(1.2)', opacity: 1, offset: 0.42, easing: 'cubic-bezier(0.6, 0, 1, 0.6)' },
+    { transform: 'perspective(500px) translateY(0) rotateY(1440deg) scale(1.55, 1.2)', offset: 0.7 }, { transform: 'perspective(500px) translateY(0) rotateY(1440deg) scale(0.92, 1.06)', offset: 0.82 }, { transform: 'perspective(500px) translateY(0) rotateY(1440deg) scale(1)' }],
+  time: 2000, hit: 0.69, sparks: ['#ffce70', '#fff3cf', '#ffb02e', '#ffffff'], flash: '#fff, #ffce70 45%', show: '200',
 };
 const PLAIN = { // everything else pops up
   frames: [{ transform: 'translateY(40px) scale(0.2)', opacity: 0 }, { transform: 'translateY(-16px) scale(1.35)', opacity: 1, offset: 0.4 }, { transform: 'translateY(0) scale(1.1, 0.9)', offset: 0.66 }, { transform: 'scale(0.97, 1.05)', offset: 0.84 }, { transform: 'none' }],
@@ -124,13 +130,13 @@ export function sparks(node, colours, scale = 1) {
 }
 
 // The turkey's own show: three strikes stamp down one by one as it struts, then it bursts out in feathers
-function strikes(node, hit) {
+function stampAbove(node, hit, what) {
   const row = document.createElement('span');
-  row.className = 'threex';
+  row.className = what === '200' ? 'threex golden200' : 'threex';
   row.setAttribute('aria-hidden', 'true');
   const gone = [0, 1, 2].map((i) => {
     const x = document.createElement('b');
-    x.textContent = 'X';
+    x.textContent = what[i];
     row.append(x);
     return x.animate([
       { transform: 'scale(3) rotate(-25deg)', opacity: 0, easing: 'ease-in' }, { transform: 'scale(0.85)', opacity: 1, offset: 0.14 }, { transform: 'none', opacity: 1, offset: 0.24 },
@@ -174,16 +180,16 @@ function flash(node, light) {
 export function land(node) {
   if (calm.matches || node.dataset.busy) return;
   const face = node.querySelector('span');
-  const move = MOVES[node.matches('.golden') ? 'gold' : face.textContent] ?? PLAIN;
+  const move = MOVES[node.matches('.golden') ? `gold${face.textContent}` : face.textContent] ?? PLAIN;
   node.dataset.busy = '1';
-  if (move.show) strikes(node, move.time * move.hit);
+  if (move.show) stampAbove(node, move.time * move.hit, move.show);
   const mine = !!node.closest('.mine'); // rolls in from the middle of the chat, whichever side it sits on
   face.style.setProperty('--from', mine ? '-170px' : '170px');
   face.style.setProperty('--spin', mine ? '-420deg' : '420deg');
   face.style.transformOrigin = move.origin ?? '';
   face.animate(move.frames.map((f) => ({ easing: move.easing ?? 'ease-out', ...f })), { duration: move.time })
     .finished.catch(() => {}).then(() => { delete node.dataset.busy; });
-  setTimeout(() => { if (!node.isConnected) return; sparks(node, move.sparks); if (move.flash) flash(node, move.flash); if (move.show) feathers(node); }, move.time * move.hit);
+  setTimeout(() => { if (!node.isConnected) return; sparks(node, move.sparks); if (move.flash) flash(node, move.flash); if (move.show === 'XXX') feathers(node); else if (move.show) { sparks(node, move.sparks, 1.7); sparks(node, move.sparks, 2.3); } }, move.time * move.hit);
 }
 
 // The button: squashes, springs back, and throws the emoji up towards the chat
@@ -192,9 +198,9 @@ export function launch(button, emoji, gold) {
   button.animate([{ transform: 'scale(0.8)' }, { transform: 'scale(1.14)', offset: 0.45 }, { transform: 'none' }], { duration: 420, easing: SPRING });
   const r = button.getBoundingClientRect();
   const copy = document.createElement('span');
-  copy.className = gold ? 'flying goldbird' : 'flying';
+  copy.className = gold === 'goldbird' ? 'flying goldbird' : 'flying';
   copy.setAttribute('aria-hidden', 'true');
-  copy.textContent = emoji;
+  if (gold === 'gold100') copy.append(hundred()); else copy.textContent = emoji;
   copy.style.left = `${r.left + r.width / 2}px`;
   copy.style.top = `${r.top + r.height / 2}px`;
   document.body.append(copy);
