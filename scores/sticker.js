@@ -1,7 +1,7 @@
 // Stickers come alive: the button launches the emoji, then it lands in the chat with a move of its own.
 // The same emoji typed into a message stays still, in a normal bubble.
-import { statue } from './champion.js?v=45';
-import { hundred } from './gold.js?v=45';
+import { statue } from './champion.js?v=46';
+import { hundred } from './gold.js?v=46';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const SPRING = 'cubic-bezier(0.2, 1.5, 0.4, 1)';
 

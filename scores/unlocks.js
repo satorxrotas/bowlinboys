@@ -1,10 +1,10 @@
 // Which message board stickers a player has earned. Once earned, a sticker is theirs for good.
 // Ice Cold is private, so it never gets one.
 // The turkey sits first for everyone, locked, as a teaser: it never says how it's earned. The gold one isn't even hinted at.
-import { STREAKS, TITLES, honorsOf } from './honors.js?v=45';
-import { MEDALS } from './scoring.js?v=45';
-import { photosBy, sheetsBy } from './uploads.js?v=45';
-import { unlocked } from './unread.js?v=45';
+import { STREAKS, TITLES, honorsOf } from './honors.js?v=46';
+import { MEDALS } from './scoring.js?v=46';
+import { photosBy, sheetsBy } from './uploads.js?v=46';
+import { unlocked } from './unread.js?v=46';
 
 const HOW = {
   fire: 'winning 2 games in a row', iron: 'bowling the first 4 weeks of a season without a miss', century: 'bowling 100 or more 2 games in a row',
@@ -19,7 +19,7 @@ export const STICKERS = [
   { emoji: '🦃', name: 'Turkey', rare: true, has: (name) => honorsOf(name).turkeys > 0 },
   { emoji: '🦃', name: 'Gold turkey', secret: true, gold: true, has: (name) => honorsOf(name).turkeys >= 5 },
   { emoji: '💯', name: '200 Club', prize: true, gold: true, how: 'bowling a 200 game', says: '200 Club must be earned on the lanes!\nScore 200+ to unlock', has: (name) => honorsOf(name).clubs > 0 },
-  { emoji: '👑', name: 'Season champion', prize: true, gold: true, how: 'winning a season', says: 'This sticker is awarded to the winner of a season', has: (name) => honorsOf(name).titles.length > 0 },
+  { emoji: '👑', name: 'Season champion', prize: true, gold: true, how: 'winning a season', says: 'The Spirit of Ecstasy Trophy Badge is unlocked to the winner of a season', has: (name) => honorsOf(name).titles.length > 0 },
   { emoji: '🎳', name: 'Bowling', has: () => true },
   ...MEDALS.map((m, i) => ({ ...m, medal: true, has: (name) => unlocked(name, i) })),
   { emoji: '⭐', name: 'Star', how: 'bowling a 100 game', has: (name) => honorsOf(name).best >= 100 },
