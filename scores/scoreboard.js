@@ -1,8 +1,9 @@
-import { roster, canceled, weeks } from './games.js?v=32';
-import { calendar, scoreLine, slug, standings } from './scoring.js?v=32';
-import { circle, crossedOut, el, escapeToClose } from './ui.js?v=32';
-import { guard } from './session.js?v=32';
-import { avatar, enabled, everyone, playerButton } from './players.js?v=32';
+import { roster, canceled, weeks } from './games.js?v=33';
+import { calendar, scoreLine, slug, standings } from './scoring.js?v=33';
+import { circle, crossedOut, el, escapeToClose } from './ui.js?v=33';
+import { guard } from './session.js?v=33';
+import { album } from './album.js?v=33';
+import { avatar, enabled, everyone, playerButton } from './players.js?v=33';
 
 const spoken = { X: 'strike', '/': 'spare', '-': 'miss' };
 
@@ -86,7 +87,14 @@ const tabs = document.getElementById('weeks');
 
 function show(week) {
   document.getElementById('week').textContent = `Week ${week.week}, Season ${week.season}`;
-  board.replaceChildren(standingsTable(week.games, enabled && week === weeks[weeks.length - 1] ? everyone(roster) : []), ...week.games.map((g, i) => gameSheet(g, i + 1)));
+  const bowlers = new Set(week.games.flatMap((g) => Object.keys(g))).size;
+  const jump = el('button', { type: 'button', className: 'jump', hidden: true }, '📸 Photos');
+  const photos = enabled ? album(week, () => { jump.hidden = false; }) : null;
+  jump.addEventListener('click', () => photos.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  const facts = el('div', { className: 'facts' },
+    week.place ? el('p', { className: 'place' }, el('span', { ariaHidden: 'true' }, '📍 '), el('b', {}, week.place.name), `, ${week.place.city}`) : null,
+    el('p', {}, `${week.games.length} ${week.games.length === 1 ? 'game' : 'games'}, ${bowlers} bowlers`, photos ? jump : null));
+  board.replaceChildren(facts, standingsTable(week.games, enabled && week === weeks[weeks.length - 1] ? everyone(roster) : []), ...week.games.map((g, i) => gameSheet(g, i + 1)), ...(photos ? [photos] : []));
   for (const a of tabs.children) a.toggleAttribute('aria-current', a.hash === `#${slug(week)}`);
 }
 const pick = () => weeks.find((w) => `#${slug(w)}` === location.hash) ?? weeks[weeks.length - 1];

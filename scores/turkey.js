@@ -1,5 +1,5 @@
 // The secret badge. Turkeys stack up beside a profile pic; every fifth one melts the stack into a gold turkey.
-import { sparks } from './sticker.js?v=32';
+import { sparks } from './sticker.js?v=33';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const GOLD = ['#ffce70', '#fff3cf', '#ffb02e', '#ffffff'];

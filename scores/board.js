@@ -1,14 +1,14 @@
-import { MEDALS } from './scoring.js?v=32';
-import { el, escapeToClose } from './ui.js?v=32';
-import { STREAK_EMOJI, honorsOf } from './honors.js?v=32';
-import { celebrate, firstTime } from './turkey.js?v=32';
-import { avatar, loadPhotos } from './players.js?v=32';
-import { badge } from '../badge.js?v=32';
-import { api, guard, me } from './session.js?v=32';
-import { birthdayLine, firstBirthday } from './birthday.js?v=32';
-import { bringToLife, launch } from './sticker.js?v=32';
-import { firstShow, newYearLine } from './newyear.js?v=32';
-import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=32';
+import { MEDALS, shortName } from './scoring.js?v=33';
+import { el, escapeToClose } from './ui.js?v=33';
+import { STREAK_EMOJI, honorsOf } from './honors.js?v=33';
+import { celebrate, firstTime } from './turkey.js?v=33';
+import { avatar, loadPhotos } from './players.js?v=33';
+import { badge } from '../badge.js?v=33';
+import { api, guard, me } from './session.js?v=33';
+import { birthdayLine, firstBirthday } from './birthday.js?v=33';
+import { bringToLife, launch } from './sticker.js?v=33';
+import { firstShow, newYearLine } from './newyear.js?v=33';
+import { NEW_YEAR, markSeen, unlocked, visible } from './unread.js?v=33';
 
 // Stickers everyone has. Sent as a message holding just the emoji, so the Google script needs no change.
 // An invisible mark on the end tells it apart from the same emoji typed into a message.
@@ -34,6 +34,8 @@ function line(m) {
   if (m.event === 'photo') {
     return el('li', { className: 'event' }, avatar(m.by), el('p', {}, `${m.by} added a profile pic`), time);
   }
+  if (m.event === 'sheet') return el('li', { className: 'event' }, avatar(m.by), el('p', {}, `📋 ${m.by} sent in the ${shortName(m.week)} scores`), time);
+  if (m.event === 'album') return el('li', { className: 'event' }, avatar(m.by), el('p', {}, `📸 ${m.by} added ${m.n > 1 ? `${m.n} photos` : 'a photo'} to ${shortName(m.week)}`), time);
   if (m.event === 'honor') return el('li', { className: 'event honor' }, avatar(m.who), el('p', {}, `${m.who} ${m.text}`), time);
   if (m.event === 'turkey') return turkeyLine(m, time);
   const free = [...FREE, ...STREAK_EMOJI].find((x) => m.text === x.emoji + MARK || (m.text === '🎳' && x.emoji === '🎳' && m.at < MARKED_SINCE));
@@ -74,7 +76,7 @@ function draw(latest) {
   all = latest;
   const messages = visible(latest);
   if (!document.hidden) markSeen(latest);
-  const key = messages.map((m) => m.id).join();
+  const key = messages.map((m) => m.id + (m.n ?? '')).join();
   if (key === shown && log.children.length) return;
   if (!document.hidden) badge(0);
   const atEnd = !shown || log.scrollHeight - log.scrollTop - log.clientHeight < 80;

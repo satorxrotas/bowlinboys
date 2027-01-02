@@ -1,7 +1,7 @@
 // The New Year message on the board: a card with fireworks in it, and a full-window show the first time
-import { el } from './ui.js?v=32';
-import { fireworks } from './fireworks.js?v=32';
-import { NEW_YEAR, PREVIEW } from './unread.js?v=32';
+import { el } from './ui.js?v=33';
+import { fireworks } from './fireworks.js?v=33';
+import { NEW_YEAR, PREVIEW } from './unread.js?v=33';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const KEEP = `bowlinboys-${NEW_YEAR.id}`;

@@ -47,6 +47,14 @@ export const calendar = (weeks, canceled) => [
   ...weeks,
   ...canceled.filter((x) => !weeks.some((w) => w.season === x.season && w.week === x.week)).map((x) => ({ ...x, canceled: true })),
 ].sort((a, b) => a.season - b.season || number(a.week) - number(b.week));
+const ROMAN = [[50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+const roman = (n) => { let text = ''; for (const [v, r] of ROMAN) while (n >= v) { text += r; n -= v; } return text; };
+// The week after the last one on the list
+export const nextWeek = (list) => { const last = list[list.length - 1]; return last ? { season: last.season, week: roman(number(last.week) + 1) } : { season: 1, week: 'I' }; };
+// How a week is written in uploads, e.g. s1-iii
+export const weekKey = (w) => `s${w.season}-${w.week.toLowerCase()}`;
+export const weekName = (w) => `Week ${w.week}, Season ${w.season}`;
+export const shortName = (key) => `Week ${key.split('-')[1].toUpperCase()}`;
 export const slug = (w) => `s${w.season}-week-${w.week.toLowerCase()}`;
 
 export function standings(games, roster = []) {

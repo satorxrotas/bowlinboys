@@ -1,10 +1,11 @@
-import { roster, weeks } from './games.js?v=32';
-import { MEDALS, medals, standings } from './scoring.js?v=32';
-import { el, escapeToClose } from './ui.js?v=32';
-import { avatar, everyone, hasPhoto, openProfile } from './players.js?v=32';
-import { MEMBERS } from './config.js?v=32';
-import { honorsOf } from './honors.js?v=32';
-import { guard, me, signOut } from './session.js?v=32';
+import { roster, weeks } from './games.js?v=33';
+import { MEDALS, medals, standings } from './scoring.js?v=33';
+import { photosBy, sheetsBy } from './uploads.js?v=33';
+import { el, escapeToClose, times } from './ui.js?v=33';
+import { avatar, everyone, hasPhoto, openProfile } from './players.js?v=33';
+import { MEMBERS } from './config.js?v=33';
+import { honorsOf } from './honors.js?v=33';
+import { guard, me, signOut } from './session.js?v=33';
 
 const list = document.getElementById('players');
 const won = medals(weeks);
@@ -14,7 +15,12 @@ const league = () => standings(weeks.flatMap((w) => w.games), everyone(roster)).
 function row(p) {
   const bowled = p.scores.filter(Boolean).length;
   const facts = bowled ? `${bowled} ${bowled === 1 ? 'game' : 'games'}, ${p.pins.toLocaleString('en')} pins` : "Hasn't bowled yet";
-  const earned = MEDALS.filter((_, i) => won.get(p.name)?.[i]);
+  const badge = (emoji, name, n) => el('span', { className: 'medal', title: name }, el('span', { role: 'img', ariaLabel: name }, emoji), times(n));
+  const badges = [
+    ...MEDALS.map((m, i) => [m.emoji, m.name, won.get(p.name)?.[i] ?? 0]),
+    ...honorsOf(p.name).live.map((s) => [s.emoji, s.name, s.n]),
+    ['📋', 'Score sheets sent in', sheetsBy(p.name)], ['📸', 'Photos added', photosBy(p.name)],
+  ].filter(([, , n]) => n).map((b) => badge(...b));
   const mine = me() === p.name;
   const open = el('button', { type: 'button', className: 'open' }, p.name);
   open.setAttribute('aria-label', `${p.name}, trophy shelf`);
@@ -22,8 +28,7 @@ function row(p) {
   const item = el('li', { className: bowled ? '' : 'out' }, avatar(p.name),
     el('div', { className: 'who' },
       el('h2', {}, open, mine ? el('span', { className: 'you' }, ' (you)') : null),
-      el('p', {}, el('span', {}, facts), ...earned.map((m) => el('span', { className: 'medal', role: 'img', ariaLabel: `, ${m.name}` }, m.emoji)),
-        ...honorsOf(p.name).live.map((s) => el('span', { className: 'medal', role: 'img', ariaLabel: `, ${s.name}`, title: s.name }, s.emoji)))));
+      el('p', {}, facts), badges.length ? el('p', { className: 'badges' }, ...badges) : null));
   if (mine || !MEMBERS) {
     const change = el('button', { type: 'button', className: 'change' }, hasPhoto(p.name) ? 'Change photo' : 'Add photo');
     change.setAttribute('aria-label', `${change.textContent}, ${p.name}`);

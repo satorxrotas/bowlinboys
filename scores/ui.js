@@ -6,6 +6,9 @@ export const el = (tag, props = {}, ...kids) => {
   return n;
 };
 
+// How many times over: ×2, ×3. Nothing for one.
+export const times = (n) => (n > 1 ? el('span', { className: 'times' }, `×${n}`) : null);
+
 // A canceled week: crossed out, and not a link
 export const crossedOut = (w) => el('span', { className: 'canceled' }, el('s', {}, `Week ${w.week}`), el('span', { className: 'sr' }, ', canceled'));
 

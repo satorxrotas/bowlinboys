@@ -1,11 +1,13 @@
 // Profile photos: shows them beside names, and lets a player change their own.
-import { API, MEMBERS } from './config.js?v=32';
-import { slideOpen, slideClose } from '../slide.js?v=32';
-import { api, me, session } from './session.js?v=32';
+import { API, MEMBERS } from './config.js?v=33';
+import { slideOpen, slideClose } from '../slide.js?v=33';
+import { api, me, session } from './session.js?v=33';
 
-import { honorsOf } from './honors.js?v=32';
-import { shelf } from './shelf.js?v=32';
-import { celebrate, firstTime, stack } from './turkey.js?v=32';
+import { honorsOf } from './honors.js?v=33';
+import { setUploads } from './uploads.js?v=33';
+import { times } from './ui.js?v=33';
+import { shelf } from './shelf.js?v=33';
+import { celebrate, firstTime, stack } from './turkey.js?v=33';
 
 const SIZE = 384;
 export const enabled = !!API;
@@ -39,6 +41,8 @@ function adorn(node) {
     const b = document.createElement('span');
     b.className = 'streak';
     b.textContent = streak.emoji;
+    const many = times(streak.n);
+    if (many) b.append(many);
     node.append(b);
   }
   if (turkeys) node.append(stack(turkeys));
@@ -228,6 +232,7 @@ export function loadPhotos() {
   if (!enabled || (MEMBERS && !session())) return;
   (MEMBERS ? api('photos') : fetch(API).then((r) => r.json())).then((d) => {
     if (d.photos) { photos = d.photos; keep(); repaint(); }
+    if (setUploads(d.uploads)) document.dispatchEvent(new Event('newplayers'));
     const names = JSON.stringify(d.players ?? null);
     let before = null;
     try { before = localStorage.getItem(NAMES); if (d.players?.length) localStorage.setItem(NAMES, names); } catch {}

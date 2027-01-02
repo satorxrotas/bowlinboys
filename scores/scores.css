@@ -238,6 +238,76 @@ h3 { margin: 0; font-weight: 400; }
 .avatar .spark { margin: -3px; z-index: 4; }
 @media (prefers-reduced-motion: reduce) { .avatar[data-streak]::before { animation: none; } }
 
+/* ×2, ×3 beside a badge */
+.times { font-family: "Marcellus", Georgia, serif; font-variant-numeric: lining-nums; }
+.streak .times { display: none; } /* too small to read on little pics */
+:is(.profile, .unlocked) .streak .times { position: absolute; left: 62%; top: 52%; display: block; padding: 0.14em 0.36em 0.1em; border-radius: 1em; background: #fff; color: #000; font-size: max(11px, 0.42em); line-height: 1; }
+.badges { gap: 5px 10px !important; }
+.medal { display: inline-flex; align-items: center; gap: 2px; }
+.medal .times { font-size: 15px; color: #fff; }
+.chip .times { margin-left: auto; font-size: 24px; }
+.trophies { display: flex; flex-wrap: wrap; gap: 8px; }
+.trophies li { flex: 1 1 86px; display: grid; justify-items: center; gap: 7px; padding: 12px 6px 10px; border-radius: 18px; background: var(--fill); text-align: center; }
+.shelf .trophies .icon { display: flex; align-items: center; gap: 4px; width: auto; }
+.trophies .times { font-size: 21px; }
+.trophies small { font-size: 14px; color: #b9b9c0; }
+
+/* About the week */
+.facts { margin-top: 26px; text-align: center; font-size: 17px; line-height: 1.4; color: #c4c4c9; }
+.facts p { margin: 0; }
+.facts .place { font-size: 19px; }
+.facts b { font-weight: 400; color: #fff; }
+.facts + .standings { margin-top: 24px; }
+.jump { margin-left: 10px; padding: 6px 12px; border: 0; border-radius: 16px; background: var(--fill); color: #fff; font: 16px/1.1 "Marcellus", Georgia, serif; cursor: pointer; }
+.jump:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Week photos */
+.album { margin-top: 60px; scroll-margin-top: 20px; }
+.album .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.album h2 { margin: 0; }
+.album .note:empty { display: none; }
+.album .note { margin: 0 0 12px; }
+.change:disabled { opacity: 0.5; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.grid button { display: block; width: 100%; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: var(--fill); cursor: pointer; }
+.grid button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform 0.4s; }
+@media (hover: hover) { .grid button:hover img { transform: scale(1.05); } }
+.viewer { box-sizing: border-box; width: min(1000px, calc(100vw - 16px)); max-width: none; height: min(860px, calc(100dvh - 16px)); max-height: none; padding: 0; overflow: hidden; border: 1px solid var(--edge); border-radius: 28px; background: #0a0a0b; color: #fff; }
+.viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.viewer::backdrop { background: rgb(0 0 0 / 0.75); }
+.viewer > img { width: 100%; height: 100%; min-height: 0; object-fit: contain; touch-action: pan-y; transition: filter 0.3s; }
+.viewer .soft { filter: blur(6px); }
+.viewer .close { position: absolute; top: 12px; right: 12px; margin: 0; }
+.step { position: absolute; top: 45%; z-index: 2; width: 46px; height: 46px; padding: 0 0 4px; border: 0; border-radius: 50%; background: rgb(43 43 48 / 0.85); color: #fff; font: 32px/1 "Marcellus", Georgia, serif; cursor: pointer; }
+.back { left: 10px; } .on { right: 10px; }
+.foot { display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 6px 20px; border-top: 1px solid var(--rule); }
+.whose { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 18px; }
+.viewer :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Upload scores */
+.upload { display: grid; gap: 10px; max-width: 520px; margin: 34px auto 0; }
+.upload label { margin-top: 12px; padding-left: 6px; font-size: 17px; color: #c9c9ce; }
+.upload :is(select, #for-place) { box-sizing: border-box; width: 100%; height: 54px; padding: 0 20px; border: 1px solid var(--field); border-radius: 27px; background: var(--card); color: #fff; font: 19px/1.2 "Marcellus", Georgia, serif; }
+.upload select { appearance: none; -webkit-appearance: none; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 22px center; }
+.already { margin: 0; padding-left: 6px; font-size: 16px; color: #ffce70; }
+.already:empty { display: none; }
+.drop { display: grid; justify-items: center; gap: 10px; margin-top: 16px; padding: 34px 20px; border: 1.5px dashed var(--field); border-radius: 26px; background: var(--card); color: #fff; font: 19px/1.25 "Marcellus", Georgia, serif; cursor: pointer; }
+.drop .icon { font-size: 40px; line-height: 1; }
+.drop.small { grid-auto-flow: column; justify-content: center; align-items: center; padding: 14px; } .drop.small .icon { font-size: 22px; }
+.strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.strip:empty { display: none; }
+.strip figure { position: relative; margin: 0; }
+.strip img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 16px; background: var(--fill); }
+.drop-one { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgb(15 15 17 / 0.8); color: #fff; font: 24px/1 "Marcellus", Georgia, serif; cursor: pointer; }
+.go { height: 54px; margin-top: 8px; border: 0; border-radius: 27px; background: #fff; color: #000; font: 20px/1 "Marcellus", Georgia, serif; cursor: pointer; }
+.go:disabled { opacity: 0.4; cursor: default; }
+.upload .status { text-align: center; margin-top: 4px; }
+.upload :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sent { max-width: 460px; margin: 70px auto 0; text-align: center; font-size: 19px; line-height: 1.4; }
+.sent .icon { font-size: 60px; }
+.sent h2 { margin-top: 14px; }
+
 /* Trophy shelf */
 .shelf { margin-top: 24px; text-align: left; }
 .shelf h3 { margin: 22px 0 8px; font-size: 16px; color: #b9b9c0; }
@@ -364,6 +434,9 @@ h3 { margin: 0; font-weight: 400; }
   .people .avatar { width: 56px; height: 56px; font-size: 26px; }
   .people h2 { padding: 0; font-size: 23px; }
   .people p { font-size: 16px; }
+  .grid { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .grid button { border-radius: 12px; }
+  .album { margin-top: 44px; }
   .change { padding: 0 14px; font-size: 16px; }
   .chat { padding: 0 12px 12px; }
   #compose { grid-template-columns: 1fr auto; }

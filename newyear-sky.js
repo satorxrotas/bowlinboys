@@ -15,7 +15,7 @@ async function check() {
     sky.id = 'sky';
     sky.setAttribute('aria-hidden', 'true');
     document.getElementById('stage').before(sky);
-    const { fireworks } = await import('./scores/fireworks.js?v=32');
+    const { fireworks } = await import('./scores/fireworks.js?v=33');
     show = fireworks(sky, { every: 620, sparks: 90 });
     if (calm.matches) show.still();
     new ResizeObserver(() => { show?.size(); if (calm.matches) show?.still(); }).observe(sky);

@@ -1,7 +1,7 @@
 // Streaks, milestones and a secret, all worked out from the score sheets in games.js.
 // Levels follow a pattern that never ends, so there is always a next one.
-import { canceled, weeks } from './games.js?v=32';
-import { calendar, scoreLine } from './scoring.js?v=32';
+import { canceled, weeks } from './games.js?v=33';
+import { calendar, scoreLine } from './scoring.js?v=33';
 
 // A few hand-picked levels, then the same step forever
 const ladder = (first, step, top = Infinity) => (value) => {

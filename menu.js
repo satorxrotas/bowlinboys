@@ -1,14 +1,14 @@
 // Home page menu, behind the hamburger: Scores > Season > Week, Leaderboard, Players.
 // Built from scores/games.js, so new weeks appear by themselves.
-import { canceled, weeks } from './scores/games.js?v=32';
-import { MEMBERS } from './scores/config.js?v=32';
-import { api, session } from './scores/session.js?v=32';
-import { unread } from './scores/unread.js?v=32';
-import { slideOpen, slideClose } from './slide.js?v=32';
-import { badge } from './badge.js?v=32';
-import { pushItem } from './push.js?v=32';
-import { crossedOut } from './scores/ui.js?v=32';
-import { calendar, slug } from './scores/scoring.js?v=32';
+import { canceled, weeks } from './scores/games.js?v=33';
+import { MEMBERS } from './scores/config.js?v=33';
+import { api, session } from './scores/session.js?v=33';
+import { unread } from './scores/unread.js?v=33';
+import { slideOpen, slideClose } from './slide.js?v=33';
+import { badge } from './badge.js?v=33';
+import { pushItem } from './push.js?v=33';
+import { crossedOut } from './scores/ui.js?v=33';
+import { calendar, slug } from './scores/scoring.js?v=33';
 
 const menu = document.getElementById('menu');
 let made = 0;
@@ -73,7 +73,7 @@ panel.append(
   boxLink('Leaderboard', 'Leaderboard', 'leaderboard'),
   boxLink('Players', 'Players', 'players'),
 );
-if (MEMBERS) panel.append(pushItem());
+if (MEMBERS) panel.append(boxLink('Upload Scores', 'Upload scores', 'upload'), pushItem());
 menu.append(burger, panel);
 
 document.addEventListener('pointerdown', (e) => {

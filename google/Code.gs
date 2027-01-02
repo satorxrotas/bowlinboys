@@ -49,7 +49,7 @@ function setup() {
 
 // Nothing private here: photos and messages need a signed-in player
 function doGet() {
-  return reply_({ version: 5 });
+  return reply_({ version: 6 });
 }
 
 function doPost(e) {
@@ -60,7 +60,13 @@ function doPost(e) {
     const name = whoIs_(ask);
     if (!name) return reply_({ error: 'Please sign in again.', signin: true });
     if (ask.action === 'me') return reply_({ player: name });
-    if (ask.action === 'photos') return reply_({ photos: photos_(), players: names_() });
+    if (ask.action === 'photos') return reply_({ photos: photos_(), players: names_(), uploads: uploads_() });
+    if (ask.action === 'sheet') return reply_(sheetAdd_(name, ask));
+    if (ask.action === 'sheets') return reply_({ sheets: sheets_() });
+    if (ask.action === 'album') return reply_(album_(ask));
+    if (ask.action === 'album-add') return reply_(albumAdd_(name, ask));
+    if (ask.action === 'album-photo') return reply_(albumPhoto_(ask));
+    if (ask.action === 'album-remove') return reply_(locked_(() => albumRemove_(name, ask)));
     if (ask.action === 'board') return reply_({ messages: messages_().slice(-200) });
     if (ask.action === 'save') {
       const saved = locked_(() => save_(name, ask.image));
@@ -161,10 +167,13 @@ function add_(message) {
   message.at = Date.now();
   message.id = Utilities.getUuid().slice(0, 8);
   all.push(message);
+  keepBoard_(all);
+  return message;
+}
+function keepBoard_(all) {
   const kept = all.slice(-KEEP_MESSAGES);
   boardFile_(true).setContent(JSON.stringify(kept));
   remember_(kept);
-  return message;
 }
 function messages_() {
   const saved = CacheService.getScriptCache().get('board');
@@ -335,6 +344,123 @@ function banner_(name) {
   const file = bannerFiles_().find((f) => bannerFor_(f, name) && goodBanner_(f));
   return file ? 'data:' + file.getMimeType() + ';base64,' + Utilities.base64Encode(file.getBlob().getBytes()) : '';
 }
+
+// ---- Uploads: score sheets and week photos ----
+// Both are kept in the Drive folder, in "Score sheets" and "Week photos". A week is written like "s1-iv".
+const CAPTAIN = 'Matt';               // hears about new score sheets, and can remove any photo
+const MAX_UPLOAD = 4 * 1024 * 1024;   // bytes
+const MAX_THUMB = 60 * 1024;
+const MAX_ALBUM = 150;                // photos per week
+
+function week_(key) {
+  const m = String(key || '').match(/^s(\d{1,2})-([ivxlc]{1,8})$/);
+  return m ? { key: m[0], name: 'Week ' + m[2].toUpperCase() + ', Season ' + m[1], short: 'Week ' + m[2].toUpperCase() } : null;
+}
+function jpeg_(text, max) {
+  const data = String(text || '');
+  if (!data || data.length > max * 1.4) return null;
+  const bytes = Utilities.base64Decode(data);
+  return (bytes[0] & 255) === 0xff && (bytes[1] & 255) === 0xd8 && (bytes[2] & 255) === 0xff && bytes.length <= max ? bytes : null;
+}
+function inside_(name) {
+  const found = folder_().getFoldersByName(name);
+  return found.hasNext() ? found.next() : folder_().createFolder(name);
+}
+function list_(folder, name) { // a small list kept as a file
+  const files = folder.getFilesByName(name);
+  const file = files.hasNext() ? files.next() : null;
+  return {
+    items: file ? JSON.parse(file.getBlob().getDataAsString() || '[]') : [],
+    save(items) { const text = JSON.stringify(items); if (file) file.setContent(text); else folder.createFile(name, text, 'application/json'); },
+  };
+}
+// How much each player has sent in, for their badges
+function uploads_() { return JSON.parse(PropertiesService.getScriptProperties().getProperty('uploads') || '{}'); }
+function count_(name, change) {
+  const all = uploads_();
+  all[name] = Object.assign({ sheets: [], photos: 0 }, all[name]);
+  change(all[name]);
+  PropertiesService.getScriptProperties().setProperty('uploads', JSON.stringify(all));
+}
+
+function sheetAdd_(name, ask) {
+  const week = week_(ask.week);
+  const bytes = jpeg_(ask.image, MAX_UPLOAD);
+  if (!week) return { error: 'Pick a week first.' };
+  if (!bytes) return { error: "That photo couldn't be read. Try a different one." };
+  const part = Math.min(Math.max(Number(ask.part) || 1, 1), 20), of = Math.min(Math.max(Number(ask.of) || 1, part), 20);
+  const place = String(ask.place || '').replace(/[^\w ,.'&-]/g, '').trim().slice(0, 80);
+  const folder = inside_('Score sheets');
+  const day = Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH.mm');
+  const title = [week.name, of > 1 ? part + ' of ' + of : '', place, 'from ' + name, day].filter(Boolean).join(' - ') + '.jpg';
+  folder.createFile(Utilities.newBlob(bytes, 'image/jpeg', title));
+  if (part < of) return { ok: true };
+  locked_(() => {
+    const log = list_(folder, 'sheets.json');
+    log.save(log.items.concat({ week: week.key, by: name, at: Date.now(), place: place, photos: of }).slice(-200));
+    count_(name, (c) => { if (c.sheets.indexOf(week.key) < 0) c.sheets.push(week.key); });
+    add_({ by: name, event: 'sheet', week: week.key });
+  });
+  const others = { title: name, body: 'sent in the ' + week.short + ' scores 📋', count: 1 };
+  const captain = { title: '📋 ' + week.short + ' scores are in', body: name + ' uploaded the sheet. Ready to be added.', count: 1 };
+  quietly_(() => {
+    push_(livePhones_().filter((p) => p.name !== name && p.name !== CAPTAIN), others);
+    push_(livePhones_().filter((p) => p.name === CAPTAIN), captain);
+  });
+  return { ok: true };
+}
+function sheets_() {
+  return list_(inside_('Score sheets'), 'sheets.json').items.map((s) => ({ week: s.week, by: s.by, at: s.at }));
+}
+
+function albumName_(week) { return 'album-' + week.key + '.json'; }
+function album_(ask) {
+  const week = week_(ask.week);
+  if (!week) return { photos: [] };
+  return { photos: list_(inside_('Week photos'), albumName_(week)).items.map((p) => ({ id: p.id, by: p.by, at: p.at, thumb: p.thumb })) };
+}
+function albumAdd_(name, ask) {
+  const week = week_(ask.week);
+  const bytes = jpeg_(ask.image, MAX_UPLOAD);
+  if (!week || !bytes || !jpeg_(ask.thumb, MAX_THUMB)) return { error: "That photo couldn't be read. Try a different one." };
+  const folder = inside_('Week photos');
+  if (list_(folder, albumName_(week)).items.length >= MAX_ALBUM) return { error: 'This week is full. Remove a photo first.' };
+  const day = Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd HH.mm.ss');
+  const file = folder.createFile(Utilities.newBlob(bytes, 'image/jpeg', week.name + ' - from ' + name + ' - ' + day + '.jpg'));
+  const photo = { id: Utilities.getUuid().slice(0, 8), by: name, at: Date.now(), file: file.getId(), thumb: ask.thumb };
+  const first = locked_(() => {
+    const album = list_(folder, albumName_(week));
+    album.save(album.items.concat(photo));
+    count_(name, (c) => { c.photos++; });
+    // Several photos in a row share one line on the board
+    const all = messages_();
+    const last = all.filter((m) => m.event === 'album' && m.by === name && m.week === week.key).pop();
+    if (last && Date.now() - last.at < 30 * 60 * 1000) { last.n++; keepBoard_(all); return false; }
+    add_({ by: name, event: 'album', week: week.key, n: 1 });
+    return true;
+  });
+  if (first) quietly_(() => push_(livePhones_().filter((p) => p.name !== name), { title: name, body: 'added photos to ' + week.short + ' 📸', count: 1 }));
+  return { photo: { id: photo.id, by: name, at: photo.at, thumb: photo.thumb } };
+}
+function albumPhoto_(ask) {
+  const week = week_(ask.week);
+  const photo = week && list_(inside_('Week photos'), albumName_(week)).items.find((p) => p.id === ask.id);
+  if (!photo) return { error: 'This photo is gone.' };
+  return { image: Utilities.base64Encode(DriveApp.getFileById(photo.file).getBlob().getBytes()) };
+}
+function albumRemove_(name, ask) {
+  const week = week_(ask.week);
+  if (!week) return { error: 'This photo is gone.' };
+  const album = list_(inside_('Week photos'), albumName_(week));
+  const photo = album.items.find((p) => p.id === ask.id);
+  if (!photo) return { ok: true };
+  if (photo.by !== name && name !== CAPTAIN) return { error: 'Only ' + photo.by + ' can remove this one.' };
+  album.save(album.items.filter((p) => p.id !== ask.id));
+  count_(photo.by, (c) => { c.photos = Math.max(c.photos - 1, 0); });
+  try { DriveApp.getFileById(photo.file).setTrashed(true); } catch (err) { console.error(err); }
+  return { ok: true };
+}
+function quietly_(job) { try { job(); } catch (err) { console.error(err); } } // a problem with alerts never stops an upload
 
 // ---- News from the site ----
 function hourly_() {

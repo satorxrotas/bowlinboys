@@ -6,6 +6,9 @@
 // Everyone in the league, so players who haven't bowled yet can still set up a profile
 export const roster = ['Joe', 'Coop', 'Matt', 'Max', 'Sadie', 'Bill'];
 
+// Where most weeks are played. A week bowled somewhere else gets its own:  place: { name: '...', city: '...' }
+export const HOME = { name: 'Bryant Lake Bowl', city: 'Minneapolis, MN' };
+
 // Canceled weeks. They stay on the lists, crossed out, and can't be opened.
 export const canceled = [{ week: 'II', season: 1 }];
 
@@ -14,6 +17,7 @@ export const weeks = [
   {
     season: 1,
     week: 'I',
+    place: HOME,
     games: [
       {
         Max: '6/ 8- 7- 81 4/ 8- 8- 6- 6- -7',
@@ -41,6 +45,7 @@ export const weeks = [
   {
     season: 1,
     week: 'III',
+    place: HOME,
     games: [
       {
         Joe: '9/ -/ X 9- 44 8- 81 X 8- 6/7',
